@@ -1,8 +1,8 @@
-/** @type {import('next').NextConfig} */
-const isProd = process.env.NODE_ENV === 'production';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 
-const nextConfig = {
-  ...(isProd ? { output: 'export' } : {}),
+/** @type {(phase: string) => import('next').NextConfig} */
+const nextConfig = (phase) => ({
+  ...(phase === PHASE_PRODUCTION_BUILD ? { output: 'export' } : {}),
   images: {
     unoptimized: true,
   },
@@ -13,6 +13,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-};
+});
 
 export default nextConfig;
