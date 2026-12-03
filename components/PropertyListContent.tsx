@@ -1,0 +1,573 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+} from 'lucide-react';
+import {
+  getProperties,
+  getCategories,
+  getSubcategories,
+  getSiteSettings,
+  DB_EVENTS,
+  PAGE_SIZE,
+} from '@/lib/db';
+import { Property, Category, Subcategory, SiteSettings } from '@/lib/types';
+import { CITI_PHASES, CITI_BLOCKS } from '@/lib/constants';
+import PropertyCard from './PropertyCard';
+import PropertyCardSkeleton from './PropertyCardSkeleton';
+import PropertyAlertBox from './PropertyAlertBox';
+
+interface PropertyListContentProps {
+  title: string;
+  subtitle: string;
+  defaultPurpose?: 'buy' | 'rent' | '';
+  defaultType?: string;
+  defaultFlashOnly?: boolean;
+  defaultPhase?: string;
+  defaultBlock?: string;
+}
+
+export default function PropertyListContent({
+  title,
+  subtitle,
+  defaultPurpose = '',
+  defaultType = '',
+  defaultFlashOnly = false,
+  defaultPhase = '',
+  defaultBlock = '',
+}: PropertyListContentProps) {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  // Filter States
+  const [purpose, setPurpose] = useState<string>(defaultPurpose);
+  const [type, setType] = useState<string>(defaultType);
+  const [phase, setPhase] = useState<string>(defaultPhase);
+  const [block, setBlock] = useState<string>(defaultBlock);
+  const [categoryId, setCategoryId] = useState<string>('');
+  const [subcategoryId, setSubcategoryId] = useState<string>('');
+  const [areaSize, setAreaSize] = useState<string>('');
+  const [budgetPreset, setBudgetPreset] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [flashOnly, setFlashOnly] = useState<boolean>(defaultFlashOnly);
+
+  // Mobile Filter Drawer (pure button selection; closes only on Done)
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Hydrate initial URL query params once on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = sp.get('q');
+      const pParam = sp.get('purpose');
+      const tParam = sp.get('type');
+      const phParam = sp.get('phase');
+      const bParam = sp.get('block');
+      const sParam = sp.get('size');
+      const catParam = sp.get('category');
+      const budParam = sp.get('budget');
+      if (qParam) setSearchQuery(qParam);
+      if (pParam) setPurpose(pParam);
+      if (tParam) setType(tParam);
+      if (phParam) setPhase(phParam);
+      if (bParam) setBlock(bParam);
+      if (sParam) setAreaSize(sParam);
+      if (budParam) setBudgetPreset(budParam);
+      if (catParam) {
+        // Match category slug after categories load
+        getCategories().then((cats) => {
+          const found = cats.find((c) => c.slug === catParam || c.id === catParam);
+          if (found) setCategoryId(found.id);
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    Promise.all([getCategories(), getSubcategories(), getSiteSettings()]).then(
+      ([cats, subs, sett]) => {
+        setCategories(cats);
+        setSubcategories(subs);
+        setSettings(sett);
+      }
+    );
+  }, []);
+
+  const priceBounds = useMemo(() => {
+    switch (budgetPreset) {
+      case 'under-50l':
+        return { minPrice: 0, maxPrice: 5000000 };
+      case '50l-1cr':
+        return { minPrice: 5000000, maxPrice: 10000000 };
+      case '1cr-3cr':
+        return { minPrice: 10000000, maxPrice: 30000000 };
+      case 'above-3cr':
+        return { minPrice: 30000000, maxPrice: 0 };
+      default:
+        return { minPrice: 0, maxPrice: 0 };
+    }
+  }, [budgetPreset]);
+
+  const fetchList = async (targetPage = page) => {
+    setLoading(true);
+    try {
+      const res = await getProperties({
+        purpose: purpose || undefined,
+        type: type || undefined,
+        society_phase: phase || undefined,
+        block_name: block || undefined,
+        category_id: categoryId || undefined,
+        subcategory_id: subcategoryId || undefined,
+        area_size: areaSize ? Number(areaSize) : undefined,
+        minPrice: priceBounds.minPrice || undefined,
+        maxPrice: priceBounds.maxPrice || undefined,
+        searchQuery: searchQuery || undefined,
+        is_flash_deal: flashOnly ? true : undefined,
+        page: targetPage,
+        limit: PAGE_SIZE,
+      });
+      setProperties(res.data);
+      setTotal(res.total);
+      setTotalPages(res.totalPages);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchList(page);
+  }, [page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly]);
+
+  useEffect(() => {
+    const sync = () => fetchList(page);
+    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+    return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+  }, [page]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    fetchList(1);
+  };
+
+  const handleReset = () => {
+    setPurpose(defaultPurpose);
+    setType(defaultType);
+    setPhase(defaultPhase);
+    setBlock(defaultBlock);
+    setCategoryId('');
+    setSubcategoryId('');
+    setAreaSize('');
+    setBudgetPreset('');
+    setSearchQuery('');
+    setFlashOnly(defaultFlashOnly);
+    setPage(1);
+  };
+
+  const visibleSubcategories = useMemo(() => {
+    if (!categoryId) return subcategories;
+    return subcategories.filter((s) => s.category_id === categoryId);
+  }, [categoryId, subcategories]);
+
+  const FilterControls = () => (
+    <div className="space-y-4">
+      <div>
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Purpose
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { val: '', label: 'All' },
+            { val: 'buy', label: 'Buy' },
+            { val: 'rent', label: 'Rent' },
+          ].map((opt) => (
+            <button
+              key={opt.label}
+              type="button"
+              onClick={() => {
+                setPurpose(opt.val);
+                setPage(1);
+              }}
+              className={`py-2 rounded-xl text-xs font-bold border transition-colors ${
+                purpose === opt.val
+                  ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800'
+                  : 'bg-stoneCream-50 text-emeraldDeep-900 border-stoneCream-200 hover:border-brassGold-400'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Categories (Full Visibility — NO max-h-64 scroll trap!) */}
+      <div>
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Main Category
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryId('');
+              setSubcategoryId('');
+              setPage(1);
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+              !categoryId
+                ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800'
+                : 'bg-stoneCream-50 text-emeraldDeep-900 border-stoneCream-200'
+            }`}
+          >
+            All Categories
+          </button>
+          {categories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setCategoryId(c.id);
+                setSubcategoryId('');
+                setType('');
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                categoryId === c.id
+                  ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800'
+                  : 'bg-stoneCream-50 text-emeraldDeep-900 border-stoneCream-200 hover:border-brassGold-400'
+              }`}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Nested Subcategories */}
+      {visibleSubcategories.length > 0 && (
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            Sub-Category
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {visibleSubcategories.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => {
+                  setSubcategoryId(subcategoryId === sub.id ? '' : sub.id);
+                  setPage(1);
+                }}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                  subcategoryId === sub.id
+                    ? 'bg-brassGold-500 text-emeraldDeep-950 border-brassGold-500 font-bold'
+                    : 'bg-white text-slate-700 border-stoneCream-200 hover:border-brassGold-400'
+                }`}
+              >
+                {sub.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Plot Size */}
+      <div>
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Area Size (Marla)
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { val: '', label: 'Any' },
+            { val: '5', label: '5 Marla' },
+            { val: '7', label: '7 Marla' },
+            { val: '10', label: '10 Marla' },
+            { val: '1', label: '1 Kanal' },
+            { val: '2', label: '2 Kanal' },
+          ].map((sz) => (
+            <button
+              key={sz.label}
+              type="button"
+              onClick={() => {
+                setAreaSize(sz.val);
+                setPage(1);
+              }}
+              className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border ${
+                areaSize === sz.val
+                  ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800'
+                  : 'bg-stoneCream-50 text-emeraldDeep-900 border-stoneCream-200'
+              }`}
+            >
+              {sz.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Road / Phase */}
+      <div>
+        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          Road / Phase
+        </label>
+        <select
+          value={phase}
+          onChange={(e) => {
+            setPhase(e.target.value);
+            setPage(1);
+          }}
+          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+        >
+          <option value="">All Phases &amp; Roads</option>
+          {CITI_PHASES.map((ph) => (
+            <option key={ph} value={ph}>
+              {ph}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Block */}
+      <div>
+        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          Block
+        </label>
+        <select
+          value={block}
+          onChange={(e) => {
+            setBlock(e.target.value);
+            setPage(1);
+          }}
+          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+        >
+          <option value="">All Blocks</option>
+          {CITI_BLOCKS.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Budget */}
+      <div>
+        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          Budget Range
+        </label>
+        <select
+          value={budgetPreset}
+          onChange={(e) => {
+            setBudgetPreset(e.target.value);
+            setPage(1);
+          }}
+          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+        >
+          <option value="">Any Budget</option>
+          <option value="under-50l">Under PKR 50 Lac</option>
+          <option value="50l-1cr">PKR 50 Lac – 1 Crore</option>
+          <option value="1cr-3cr">PKR 1 Crore – 3 Crore</option>
+          <option value="above-3cr">Above PKR 3 Crore</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleReset}
+        className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-stoneCream-200 text-xs font-bold text-slate-600 hover:bg-stoneCream-100"
+      >
+        <RotateCcw className="w-3.5 h-3.5" />
+        <span>Reset All Filters</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      {/* Page Header + Live Search */}
+      <div className="bg-white border border-stoneCream-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
+              {title}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">{subtitle}</p>
+          </div>
+          <div className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emeraldDeep-50 text-emeraldDeep-800 border border-emeraldDeep-100 self-start">
+            {total} Verified Listing{total === 1 ? '' : 's'} Found
+          </div>
+        </div>
+
+        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Hinglish or English: e.g. 5 marla plot, makaan, Glow Park, file, dukan..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stoneCream-50 border border-stoneCream-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brassGold-500"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="lg:hidden flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-emeraldDeep-800 text-emeraldDeep-900 font-bold text-xs min-h-[42px]"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Filters</span>
+            </button>
+            <button
+              type="submit"
+              className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-xs min-h-[42px]"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Main Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Desktop Sidebar */}
+        <aside className="hidden lg:block lg:col-span-3 bg-white border border-stoneCream-200 rounded-3xl p-5 shadow-sm sticky top-24">
+          <h2 className="font-extrabold text-sm text-emeraldDeep-950 mb-4 flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-brassGold-600" />
+            <span>Filter Inventory</span>
+          </h2>
+          <FilterControls />
+        </aside>
+
+        {/* Results Grid (Strictly 8 per page + Numbered Pagination) */}
+        <div className="lg:col-span-9 space-y-6">
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <PropertyCardSkeleton key={i} compact />
+              ))}
+            </div>
+          ) : properties.length === 0 ? (
+            <div className="bg-white border border-stoneCream-200 rounded-3xl p-8 text-center space-y-3">
+              <h3 className="font-bold text-lg text-emeraldDeep-950">No exact match in current filter</h3>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                Try resetting filters or contact Property Bank directly on WhatsApp 0302 8658450 for off-market plots &amp; houses.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-5 py-2.5 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold"
+              >
+                Show All Properties
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+              {properties.map((p) => (
+                <PropertyCard
+                  key={p.id}
+                  property={p}
+                  compact
+                  whatsappNumber={settings?.whatsapp}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Numbered Pagination (1, 2, 3, 4...) */}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-stoneCream-200 bg-white text-xs font-bold disabled:opacity-40"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Prev</span>
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => {
+                    setPage(num);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`w-9 h-9 rounded-xl text-xs font-extrabold transition-colors ${
+                    page === num
+                      ? 'bg-emeraldDeep-800 text-white shadow'
+                      : 'bg-white border border-stoneCream-200 text-emeraldDeep-900 hover:bg-stoneCream-100'
+                  }`}
+                >
+                  {num}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-stoneCream-200 bg-white text-xs font-bold disabled:opacity-40"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          <PropertyAlertBox />
+        </div>
+      </div>
+
+      {/* Mobile Filter Drawer (Does NOT close on tap — closes ONLY on Done button) */}
+      {mobileFilterOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+          <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-4 border-b border-stoneCream-200 flex items-center justify-between">
+              <h3 className="font-extrabold text-sm text-emeraldDeep-950">Filter Properties</h3>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                aria-label="Close filter drawer"
+                className="p-1.5 rounded-lg bg-stoneCream-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto flex-1">
+              <FilterControls />
+            </div>
+            <div className="p-4 border-t border-stoneCream-200 bg-stoneCream-50">
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="w-full py-3 rounded-xl bg-emeraldDeep-800 text-white text-xs font-extrabold"
+              >
+                Done ({total} Properties)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
