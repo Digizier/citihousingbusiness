@@ -9,7 +9,6 @@ import {
   ChevronDown,
   MapPin,
   Star,
-  PlusCircle,
   MessageCircle,
 } from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
@@ -242,14 +241,16 @@ export default function Header({
 
           {/* Right CTAs & Mobile Hamburger */}
           <div className="flex items-center gap-2">
-            <Link
-              href="/post-listing/"
-              prefetch={false}
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp', { id: 'header-desktop', title: 'Header WhatsApp CTA' })}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white text-xs font-bold transition-colors shadow-sm"
             >
-              <PlusCircle className="w-3.5 h-3.5 text-brassGold-300" />
-              <span>Sell Property</span>
-            </Link>
+              <MessageCircle className="w-3.5 h-3.5 text-brassGold-300" />
+              <span>WhatsApp Advisor</span>
+            </a>
             <a
               href={telHref}
               onClick={() => trackEvent('call', { id: 'header-mobile', title: 'Header Call Button' })}
@@ -362,12 +363,12 @@ export default function Header({
 
           <div className="pt-2 flex flex-col gap-2.5 pb-6">
             <Link
-              href="/post-listing/"
+              href="/contact/"
               prefetch={false}
               onClick={() => onMobileMenuToggle(false)}
               className="w-full py-3 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold text-center"
             >
-              Submit / Sell Your Property
+              Visit Samundri Road Office
             </Link>
             <a
               href={waHref}

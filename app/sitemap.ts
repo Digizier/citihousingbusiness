@@ -22,7 +22,6 @@ const STATIC_ROUTES = [
   '/services/overseas-desk/',
   '/society-maps/',
   '/plotfinder/',
-  '/post-listing/',
   '/tools/investment-calculator/',
   '/tools/construction-cost-calculator/',
   '/tools/home-loan-calculator/',

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Plus, Calculator, MessageCircle } from 'lucide-react';
+import { Home, Search, TrendingUp, Calculator, MessageCircle } from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
 import { buildWhatsAppHref } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
@@ -53,15 +53,15 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
         </Link>
 
         <Link
-          href="/post-listing/"
+          href="/citi-housing-faisalabad-block-rates/"
           prefetch={false}
-          aria-label="Post Property Listing"
+          aria-label="2026 Citi Housing Block Rates"
           className="flex flex-col items-center -mt-5"
         >
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emeraldDeep-800 to-emeraldDeep-600 text-brassGold-200 flex items-center justify-center shadow-lg ring-4 ring-white/90">
-            <Plus className="w-5 h-5 stroke-[2.5]" />
+            <TrendingUp className="w-5 h-5 stroke-[2.2]" />
           </div>
-          <span className="text-[10px] font-extrabold text-emeraldDeep-900 mt-0.5">Post</span>
+          <span className="text-[10px] font-extrabold text-emeraldDeep-900 mt-0.5">Rates</span>
         </Link>
 
         <Link
