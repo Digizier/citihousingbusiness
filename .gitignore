@@ -25,3 +25,4 @@ yarn-error.log*
 # reference & local artifacts
 REFERENCE DATA/
 *.tsbuildinfo
+*.exe
