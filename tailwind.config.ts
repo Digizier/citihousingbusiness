@@ -9,29 +9,30 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Luxury Royal Obsidian & Gold Contrast Palette (Citi Housing Official Crest Gold)
         emeraldDeep: {
-          950: '#041A14',
-          900: '#07281F',
-          800: '#0B3B2E',
-          700: '#10503E',
-          600: '#166852',
-          100: '#E5F2EE',
-          50: '#F2F9F7',
+          950: '#090D16',
+          900: '#0F172A',
+          800: '#162033',
+          700: '#1E293B',
+          600: '#334155',
+          100: '#EDF1F7',
+          50: '#F8FAFC',
         },
         brassGold: {
-          50: '#FBF7EE',
-          100: '#F5EAD2',
-          200: '#E9D2A0',
-          300: '#DBB769',
-          400: '#C99E4C',
-          500: '#B58938',
-          600: '#986F28',
-          700: '#775520',
+          50: '#FBF8EE',
+          100: '#F6EFD5',
+          200: '#EDDCAA',
+          300: '#DFC47D',
+          400: '#D4AD3F',
+          500: '#B8891A',
+          600: '#9F7211',
+          700: '#7E570C',
         },
         stoneCream: {
-          50: '#FAF8F3',
-          100: '#F3EFE6',
-          200: '#E6DFD0',
+          50: '#FCFBF7',
+          100: '#F6F2E8',
+          200: '#E8DFCA',
         },
       },
       fontFamily: {

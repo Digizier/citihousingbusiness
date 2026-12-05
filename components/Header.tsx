@@ -249,9 +249,9 @@ export default function Header({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent('whatsapp', { id: 'header-desktop', title: 'Header WhatsApp CTA' })}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white text-xs font-bold transition-colors shadow-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brassGold-500 to-brassGold-400 hover:from-brassGold-400 hover:to-brassGold-300 text-emeraldDeep-950 text-xs font-extrabold transition-colors shadow-sm min-h-[44px]"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-brassGold-300" />
+              <MessageCircle className="w-3.5 h-3.5" />
               <span>WhatsApp Advisor</span>
             </a>
             <a

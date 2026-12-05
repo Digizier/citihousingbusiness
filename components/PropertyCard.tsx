@@ -128,9 +128,9 @@ export default function PropertyCard({
               type: property.type,
             })
           }
-          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-xs transition-colors min-h-[44px]"
+          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-brassGold-400 hover:bg-brassGold-300 text-emeraldDeep-950 font-extrabold text-xs transition-colors min-h-[44px]"
         >
-          <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+          <MessageCircle className="w-3.5 h-3.5 text-emeraldDeep-950" />
           <span>Confirm</span>
         </a>
       </div>

@@ -58,8 +58,8 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
           aria-label="2026 Citi Housing Block Rates"
           className="flex flex-col items-center -mt-5 min-w-[48px]"
         >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emeraldDeep-800 to-emeraldDeep-600 text-brassGold-200 flex items-center justify-center shadow-lg ring-4 ring-white/90">
-            <TrendingUp className="w-5 h-5 stroke-[2.2]" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brassGold-500 to-brassGold-400 text-emeraldDeep-950 flex items-center justify-center shadow-lg ring-4 ring-white/95">
+            <TrendingUp className="w-5 h-5 stroke-[2.3]" />
           </div>
           <span className="text-[10px] font-extrabold text-emeraldDeep-900 mt-0.5">Rates</span>
         </Link>

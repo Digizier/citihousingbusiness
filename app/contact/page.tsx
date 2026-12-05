@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Phone, Mail, MapPin, Star, ExternalLink, Clock } from 'lucide-react';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
 import RequirementForm from '@/components/RequirementForm';
+import PropertyMapBox from '@/components/PropertyMapBox';
 
 export const metadata: Metadata = {
   title: 'Contact Property Bank Real Estate — Citi Housing Samundri Road',
@@ -72,26 +73,11 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* Embedded Google Map for Office 11 AA Commercial */}
-      <div className="bg-white border border-stoneCream-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
-            Office Location Map — Main Commercial Market, Samundri Road
-          </h2>
-          <span className="text-xs font-semibold text-slate-600">Office 11 AA Commercial</span>
-        </div>
-        <div className="w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-stoneCream-200 bg-stoneCream-100">
-          <iframe
-            title="Property Bank Real Estate Office 11 AA Commercial Citi Housing Samundri Road Map"
-            src={BUSINESS_IDENTITY.googleMapsEmbedUrl}
-            width="100%"
-            height="360"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="w-full h-full border-0"
-          />
-        </div>
-      </div>
+      {/* Live GPS Navigation & Pin Map for Office 11 AA Commercial */}
+      <PropertyMapBox
+        location="Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road"
+        mapUrl={BUSINESS_IDENTITY.googleMapsUrl}
+      />
 
       <RequirementForm />
     </div>

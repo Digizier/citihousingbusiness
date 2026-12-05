@@ -149,25 +149,24 @@ export default function HomeClient({
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Deal directly with <strong>Property Bank Real Estate (Asif Sadiq, Est. 2017)</strong> at{' '}
-              <strong>Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road</strong>. Inspect allotment records, confirm location-dependent block rates, and book site visits across Samundri Road and Sargodha Road.
+              Looking for a verified plot, family home, or honest file rate without dealer guesswork? Meet <strong>Asif Sadiq</strong> at <strong>Property Bank Real Estate (Est. 2017)</strong>, right inside <strong>Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road</strong>. We walk you through live block pricing, check society ledgers in person, and arrange same-day street visits across Samundri Road and Sargodha Road.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-emeraldDeep-800 bg-stoneCream-50 border border-stoneCream-200 rounded-xl px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-emeraldDeep-800 bg-brassGold-50 border border-brassGold-200 rounded-xl px-3 py-2">
               <Clock className="w-3.5 h-3.5 text-brassGold-600 flex-shrink-0" />
               <span>{BUSINESS_IDENTITY.officeHours}</span>
             </div>
 
-            {/* Primary Trust + Single Hero WhatsApp CTA */}
+            {/* Primary Trust + Gold Hero WhatsApp CTA */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent('whatsapp', { id: 'hero-cta', title: 'Hero WhatsApp' })}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white text-xs font-extrabold shadow-sm min-h-[48px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brassGold-500 to-brassGold-400 hover:from-brassGold-400 hover:to-brassGold-300 text-emeraldDeep-950 text-xs font-extrabold shadow-sm min-h-[48px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                <MessageCircle className="w-4 h-4 text-emeraldDeep-950" />
                 <span>24/7 WhatsApp {BUSINESS_IDENTITY.phoneDisplay}</span>
               </a>
               <a

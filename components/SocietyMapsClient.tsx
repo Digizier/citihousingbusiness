@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FileText, Download, MapPin, MessageCircle } from 'lucide-react';
+import { Download, MapPin, MessageCircle } from 'lucide-react';
 import { getSocieties, DB_EVENTS } from '@/lib/db';
 import { Society } from '@/lib/types';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
 import { buildWhatsAppHref } from '@/lib/utils';
 import ShimmerImage from './ShimmerImage';
+import PropertyMapBox from './PropertyMapBox';
 
 export default function SocietyMapsClient({ initialSocieties }: { initialSocieties: Society[] }) {
   const [societies, setSocieties] = useState<Society[]>(initialSocieties);
@@ -33,34 +34,11 @@ export default function SocietyMapsClient({ initialSocieties }: { initialSocieti
         </p>
       </div>
 
-      {/* Live Embedded Location Map */}
-      <div className="bg-white border border-stoneCream-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-lg font-bold text-emeraldDeep-950">
-            Citi Housing Samundri Road &amp; Property Bank Office Map
-          </h2>
-          <a
-            href={BUSINESS_IDENTITY.googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stoneCream-100 text-emeraldDeep-900 text-xs font-bold"
-          >
-            <MapPin className="w-3.5 h-3.5 text-brassGold-600" />
-            <span>Open Directions</span>
-          </a>
-        </div>
-        <div className="w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-stoneCream-200 bg-stoneCream-100">
-          <iframe
-            title="Citi Housing Samundri Road Faisalabad Location Map"
-            src={BUSINESS_IDENTITY.googleMapsEmbedUrl}
-            width="100%"
-            height="360"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="w-full h-full border-0"
-          />
-        </div>
-      </div>
+      {/* Live GPS Navigation & Red Pin Location Map */}
+      <PropertyMapBox
+        location="Citi Housing Samundri Road, Main Commercial Market, Faisalabad"
+        mapUrl={BUSINESS_IDENTITY.googleMapsUrl}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {societies.map((soc) => (

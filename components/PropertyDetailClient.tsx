@@ -252,7 +252,7 @@ export default function PropertyDetailClient({
             />
             <div className="px-4 py-2 bg-stoneCream-50 border-t border-stoneCream-200 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
               <span>
-                Illustrative sector visual ({property.possession_status || property.society_phase}). Request unedited live street video via WhatsApp 0302 8658450.
+                Real Citi Housing Faisalabad sector visuals ({property.possession_status || property.society_phase}). Ask for an unedited WhatsApp video of this exact street on 0302 8658450.
               </span>
             </div>
             {allImages.length > 1 && (
