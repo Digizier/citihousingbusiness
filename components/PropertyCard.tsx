@@ -33,10 +33,12 @@ export default function PropertyCard({
       )}
     >
       <div>
-        <Link href={detailHref} prefetch={false} className="block relative overflow-hidden">
+        <Link href={detailHref} prefetch={false} aria-label={property.title} className="block relative overflow-hidden">
           <ShimmerImage
             src={property.thumbnail_url || property.images?.[0]}
             alt={`${property.title} — ${property.location}`}
+            width={800}
+            height={500}
             wrapperClassName={compact ? 'aspect-[4/3] w-full' : 'aspect-[16/10] w-full'}
             className="group-hover:scale-105 transition-transform duration-500"
           />
@@ -111,10 +113,11 @@ export default function PropertyCard({
         <Link
           href={detailHref}
           prefetch={false}
+          aria-label={`Inspect details for ${property.title}`}
           className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-stoneCream-100 hover:bg-stoneCream-200 text-emeraldDeep-900 font-bold text-xs transition-colors min-h-[44px]"
         >
           <Maximize2 className="w-3.5 h-3.5" />
-          <span>Details</span>
+          <span>{`View ${property.area_size} ${property.area_unit}`}</span>
         </Link>
         <a
           href={waHref}

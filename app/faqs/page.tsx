@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import RequirementForm from '@/components/RequirementForm';
-import { BUSINESS_IDENTITY } from '@/lib/constants';
+import { BUSINESS_IDENTITY, buildRouteMetadata } from '@/lib/constants';
 import { RATES_LAST_CHECKED } from '@/lib/rates-data';
+import { buildBreadcrumbJsonLd, buildFaqPageSchema } from '@/lib/seo-schema';
 
-export const metadata: Metadata = {
-  title: 'Citi Housing Faisalabad FAQs — Rates, FDA & File Transfer',
-  description:
-    'Direct answers to 16 key buyer questions about Citi Housing Faisalabad plot prices, FDA approval per chak, Samundri Road vs Sargodha Road, installments, service fees & file transfer.',
-  alternates: { canonical: '/faqs/' },
-};
+const PAGE_DESC =
+  'Answers to 16 key buyer questions on Citi Housing Faisalabad plot rates, FDA chak status, Samundri vs Sargodha Road, service fees & transfers.';
+
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Citi Housing Faisalabad FAQs',
+  description: PAGE_DESC,
+  canonicalPath: '/faqs/',
+});
 
 const FAQS = [
   {
@@ -50,7 +53,7 @@ const FAQS = [
   },
   {
     q: 'Where is Property Bank Real Estate office located and what are the office timings?',
-    a: `Office ${BUSINESS_IDENTITY.shortAddress}. Walk-in hours are Monday–Saturday, 11:00 AM – 7:00 PM (closed Sundays & 25 December). Phone & WhatsApp consultation on 0302 8658450 operates 24 hours a day.`,
+    a: `${BUSINESS_IDENTITY.shortAddress}. Walk-in hours are Monday–Saturday, 11:00 AM – 7:00 PM (closed Sundays & 25 December). Phone & WhatsApp consultation on 0302 8658450 operates 24 hours a day.`,
   },
   {
     q: 'Who develops Citi Housing Faisalabad vs who owns Property Bank?',
@@ -79,8 +82,23 @@ const FAQS = [
 ];
 
 export default function FaqsPage() {
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'FAQs', url: '/faqs/' },
+  ]);
+  const faqSchema = buildFaqPageSchema(FAQS);
+
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
+      />
+
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-2">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
           Citi Housing Faisalabad — Frequently Asked Questions (2026)

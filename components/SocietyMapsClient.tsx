@@ -27,10 +27,10 @@ export default function SocietyMapsClient({ initialSocieties }: { initialSocieti
     <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-3 shadow-sm">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
-          Citi Housing Faisalabad Locations, Sector Guides &amp; Map Requests
+          Citi Housing Faisalabad Locations, GPS Maps &amp; Street Plan Desk
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Inspect live Google Map locations for <strong>Samundri Road</strong> (Blocks A–F, Glow Park = B Block Extension, Sports Arena Block, Executive Block, Office 11 AA Commercial — FDA Chak 234/RB Approved) and <strong>Sargodha Road</strong> (Phase 1 Blocks A–G Chak 4&amp;5/JB Approved, Phase 2 AA–EE files). Message Asif Sadiq 24/7 on WhatsApp 0302 8658450 for block street map scans.
+          Inspect live GPS pin locations for <strong>Samundri Road</strong> (Blocks A–F, Glow Park = B Block Extension, Sports Arena Block, Executive Block, Office 11 AA Commercial — FDA Chak 234/RB Approved) and <strong>Sargodha Road</strong> (Phase 1 Blocks A–G Chak 4&amp;5/JB Approved, Phase 2 AA–EE files). Because society block maps update with new street cuts, message Asif Sadiq 24/7 on WhatsApp 0302 8658450 for verified block street map scans directly from our office desk.
         </p>
       </div>
 
@@ -46,7 +46,9 @@ export default function SocietyMapsClient({ initialSocieties }: { initialSocieti
             <div>
               <ShimmerImage
                 src={soc.master_plan_image_url || soc.image_url || '/images/cat-plots.webp'}
-                alt={`${soc.name} — Representative Sector Visual`}
+                alt={`${soc.name} — Citi Housing Faisalabad Sector Visual`}
+                width={800}
+                height={500}
                 wrapperClassName="aspect-[16/10] w-full"
               />
               <div className="p-5 space-y-2">

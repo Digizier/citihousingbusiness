@@ -143,8 +143,17 @@ export const MONTHLY_SERVICE_CHARGES_ROWS: string[][] = [
   ['1 Kanal', 'PKR 2,500 / month', 'PKR 5,000 / month (Double on House)'],
 ];
 
+export const UTILITY_SUMMARY_LINE =
+  'Society monthly utility charges: PKR 1,000 (5M), PKR 1,500 (10M), and PKR 2,500 (1K) for vacant plots, doubling to PKR 2,000 / 3,000 / 5,000 once a house is constructed.';
+
 export const FDA_REGISTRY_ROWS: string[][] = [
   ['CITI Housing Scheme Chak No. 234/RB', 'Samundri Road, Faisalabad', '1,790 Kanal / 2,157 Plots', 'Approved (Map Attached)'],
   ['CITI Housing Scheme Chak No. 4&5/JB', 'Sargodha Road (Phase 1)', '2,385.75 Kanal / 2,182 Plots', 'Approved (Map Attached)'],
   ['Citi Housing Phase-II Chak No. 4/JB', 'Phase-II File Entry', 'Not Listed / 0 Approved Plots', 'Under Process (No Map Attached)'],
+];
+
+export const COMMERCIAL_RATES_ROWS: string[][] = [
+  ['Main Commercial Market (Samundri Rd)', '4 Marla Commercial', 'PKR 60 – 95 Lac+', 'Showrooms, clinics, consultancy offices'],
+  ['Gold Mark Commercial / Resale', '5 Marla Commercial', 'PKR 1.10 – 1.80 Cr', 'Retail franchises & multi-floor plazas'],
+  ['Main Boulevard Frontage', '5 Marla Main Blvd', 'PKR 1.80 – 2.50 Cr', 'Flagship high-footfall commercial sites'],
 ];

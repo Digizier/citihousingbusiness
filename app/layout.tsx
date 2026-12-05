@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     title: 'Property Bank Real Estate — Citi Housing Samundri Road, Faisalabad',
     description:
       'Independent Property Consultancy – Specializing in Citi Housing Samundri Road & Sargodha Road Faisalabad. Live plot listings, file verification & dated rates.',
-    images: [{ url: '/images/banner-gate-v2.webp', width: 1440, height: 540, alt: 'Property Bank Real Estate Citi Housing Faisalabad' }],
+    images: [{ url: '/images/banner-gate-v2.webp', width: 1280, height: 480, alt: 'Property Bank Real Estate Citi Housing Faisalabad' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -36,11 +36,9 @@ export const metadata: Metadata = {
       'Independent Property Consultancy – Specializing in Citi Housing Samundri Road, Faisalabad. Call or WhatsApp 0302 8658450.',
     images: ['/images/banner-gate-v2.webp'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
-  },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,6 +47,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/plus-jakarta-sans.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/playfair-display.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-sans bg-stoneCream-50 text-emeraldDeep-950 antialiased selection:bg-brassGold-200 selection:text-emeraldDeep-950">
         <script
           type="application/ld+json"

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Property Investment Calculator — Citi Housing ROI | Property Bank' },
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Plot ROI Calculator | Property Bank Real Estate',
   description:
-    'Calculate ROI on Citi Housing Faisalabad plots — enter price, size and years to see projected value and gain. Free tool by Property Bank.',
-  alternates: { canonical: '/tools/investment-calculator/' },
-};
+    'Calculate per-marla cost, holding appreciation, and annual rental yield for Citi Housing Faisalabad plots and houses before investing.',
+  canonicalPath: '/tools/investment-calculator/',
+  absoluteTitle: true,
+});
 
 export default function InvestmentCalcLayout({ children }: { children: React.ReactNode }) {
   return children;

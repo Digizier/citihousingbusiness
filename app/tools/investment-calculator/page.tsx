@@ -4,6 +4,26 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Calculator, TrendingUp, MessageCircle } from 'lucide-react';
 import { formatPKRPrice, buildWhatsAppHref } from '@/lib/utils';
+import { buildBreadcrumbJsonLd, buildFaqPageSchema } from '@/lib/seo-schema';
+
+const FAQS = [
+  {
+    q: 'How is per-marla rate calculated on Citi Housing plots?',
+    a: 'Per-marla rate equals total plot asking price divided by plot size in Marlas (1 Kanal = 20 Marlas). For instance, a 5 Marla plot at PKR 48.5 Lac averages PKR 9.70 Lac per Marla.',
+  },
+  {
+    q: 'Which Citi Housing sectors suit capital appreciation vs rental cashflow?',
+    a: 'Developing sectors like Sports Arena Block (2-year plan) and Phase 2 Sargodha Road (AA–EE files, subject to Chak 4/JB FDA progress) target longer-horizon appreciation, while built houses in Samundri Road A–F, Glow Park, and Phase 1 generate immediate monthly rental yields.',
+  },
+  {
+    q: 'What ongoing holding costs apply to vacant plots?',
+    a: 'Vacant plots incur monthly society maintenance charges of PKR 1,000/month (5 Marla), PKR 1,500/month (10 Marla), and PKR 2,500/month (1 Kanal), doubling once a house is constructed.',
+  },
+  {
+    q: 'Are projected returns guaranteed?',
+    a: 'No. Real estate appreciation depends on Faisalabad market liquidity, infrastructure delivery, and holding horizon. Always confirm live demand and transfer fees before investing.',
+  },
+];
 
 export default function InvestmentCalculatorPage() {
   const [purchasePrice, setPurchasePrice] = useState(4850000);
@@ -30,8 +50,23 @@ export default function InvestmentCalculatorPage() {
     return { perMarla, futureValue, capitalGain, totalRent, totalReturn, totalRoiPct, annualRentalYield };
   }, [purchasePrice, areaMarla, holdingYears, annualGrowthPct, monthlyRent]);
 
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'Investment & ROI Calculator', url: '/tools/investment-calculator/' },
+  ]);
+  const faqSchema = buildFaqPageSchema(FAQS);
+
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }}
+      />
+
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldDeep-50 text-emeraldDeep-800 text-xs font-bold">
           <Calculator className="w-3.5 h-3.5 text-brassGold-600" />
@@ -170,6 +205,70 @@ export default function InvestmentCalculatorPage() {
           </div>
         </div>
       </div>
+
+      {/* Investment Strategy Matrix */}
+      <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-7 space-y-4">
+        <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+          Comparing Investment Horizons Across Citi Housing Faisalabad
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          When modeling ROI in Faisalabad real estate, separate <strong>cash-possession residential plots</strong> (immediate resale liquidity and construction readiness) from <strong>under-development installments</strong> and <strong>early plot files</strong>. Property Bank Real Estate (led by Asif Sadiq since 2017 at Office 11 AA Commercial) recommends checking both society transfer costs and FDA Chak verification status before locking capital.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-emeraldDeep-900 text-white">
+                <th className="p-2.5">Asset Profile</th>
+                <th className="p-2.5">Typical Entry Band</th>
+                <th className="p-2.5">Liquidity &amp; Yield Driver</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stoneCream-200">
+              <tr>
+                <td className="p-2.5 font-bold text-emeraldDeep-950">Glow Park / A–F / Executive Plots</td>
+                <td className="p-2.5">PKR 42.5L – 3.00 Cr</td>
+                <td className="p-2.5 text-slate-600">High cash resale liquidity &amp; immediate home construction</td>
+              </tr>
+              <tr className="bg-stoneCream-50">
+                <td className="p-2.5 font-bold text-emeraldDeep-950">Sports Arena (2-Yr Plan)</td>
+                <td className="p-2.5">PKR 42.5L – 2.00 Cr</td>
+                <td className="p-2.5 text-slate-600">Staggered installment leverage while earthwork progresses</td>
+              </tr>
+              <tr>
+                <td className="p-2.5 font-bold text-emeraldDeep-950">Phase 2 AA–EE Files (Chak 4/JB)</td>
+                <td className="p-2.5">PKR 20 – 95 Lac</td>
+                <td className="p-2.5 text-slate-600">Lower capital entry; long-term horizon tied to FDA/dev progress</td>
+              </tr>
+              <tr className="bg-stoneCream-50">
+                <td className="p-2.5 font-bold text-emeraldDeep-950">Built 5M &amp; 10M Rental Homes</td>
+                <td className="p-2.5">PKR 65k – 1.55L / mo rent</td>
+                <td className="p-2.5 text-slate-600">Steady monthly rental cashflow + long-term land value</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          For side-by-side comparison against Wapda City, FDA City, and Eden Valley, review our{' '}
+          <Link href="/best-housing-societies-faisalabad/" prefetch={false} className="font-bold text-emeraldDeep-800 underline">
+            Faisalabad Housing Societies Comparison
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-7 space-y-3">
+        <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+          Property ROI &amp; Yield FAQs
+        </h2>
+        <div className="space-y-2.5">
+          {FAQS.map((f) => (
+            <div key={f.q} className="p-3.5 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
+              <h3 className="font-bold text-xs sm:text-sm text-emeraldDeep-950">{f.q}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -18,9 +18,9 @@ function getCategoryHref(slug: string): string {
     return '/houses-for-rent-citi-housing-faisalabad/';
   }
   if (s.includes('flat') || s.includes('apart')) {
-    return `/properties/?category=${encodeURIComponent(slug)}`;
+    return '/properties/?type=Flats';
   }
-  return `/plots-for-sale-citi-housing-faisalabad/?category=${encodeURIComponent(slug)}`;
+  return '/plots-for-sale-citi-housing-faisalabad/';
 }
 
 export default function CategoryMarquee({
@@ -48,18 +48,21 @@ export default function CategoryMarquee({
 
   if (topCategories.length === 0) return null;
 
-  const shouldScrollDesktop = topCategories.length > 4;
+  const shouldScroll = topCategories.length > 4;
 
   const renderCard = (cat: Category, keySuffix: string) => (
     <Link
       key={`${cat.id}-${keySuffix}`}
       href={getCategoryHref(cat.slug)}
       prefetch={false}
+      aria-label={`Browse ${cat.name} in Citi Housing Faisalabad`}
       className="group block bg-white border border-stoneCream-200 hover:border-brassGold-500 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex-shrink-0"
     >
       <ShimmerImage
         src={cat.image_url || '/images/cat-plots.webp'}
-        alt={cat.name}
+        alt={`${cat.name} in Citi Housing Faisalabad`}
+        width={800}
+        height={600}
         wrapperClassName="aspect-[4/3] w-full"
         className="group-hover:scale-105 transition-transform duration-500"
       />
@@ -72,43 +75,29 @@ export default function CategoryMarquee({
     </Link>
   );
 
-  return (
-    <div className="space-y-3">
-      {/* Mobile View: Always ~2.5 categories visible horizontally with smooth auto-scroll + touch swipe */}
-      <div
-        className={`md:hidden overflow-x-auto no-scrollbar marquee-wrapper ${paused ? 'marquee-paused' : ''}`}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-      >
-        <div className="marquee-track gap-3" style={{ '--marquee-duration': `${Math.max(18, topCategories.length * 6)}s` } as React.CSSProperties}>
-          {[...topCategories, ...topCategories].map((cat, idx) => (
-            <div key={`${cat.id}-mob-${idx}`} className="w-[38vw] min-w-[140px] max-w-[175px] flex-shrink-0">
-              {renderCard(cat, `mob-${idx}`)}
-            </div>
-          ))}
-        </div>
+  if (!shouldScroll) {
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        {topCategories.map((cat) => renderCard(cat, 'grid'))}
       </div>
+    );
+  }
 
-      {/* Desktop View: Static 4-col grid if <=4 categories, smooth infinite scroll if >4 */}
-      {!shouldScrollDesktop ? (
-        <div className="hidden md:grid md:grid-cols-4 gap-4">
-          {topCategories.map((cat) => renderCard(cat, 'desk'))}
-        </div>
-      ) : (
-        <div
-          className={`hidden md:block overflow-hidden marquee-wrapper ${paused ? 'marquee-paused' : ''}`}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          <div className="marquee-track gap-4" style={{ '--marquee-duration': `${Math.max(24, topCategories.length * 5)}s` } as React.CSSProperties}>
-            {[...topCategories, ...topCategories].map((cat, idx) => (
-              <div key={`${cat.id}-desk-${idx}`} className="w-[260px] flex-shrink-0">
-                {renderCard(cat, `desk-${idx}`)}
-              </div>
-            ))}
+  return (
+    <div
+      className={`overflow-x-auto no-scrollbar marquee-wrapper ${paused ? 'marquee-paused' : ''}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+    >
+      <div className="marquee-track gap-3 sm:gap-4" style={{ '--marquee-duration': `${Math.max(24, topCategories.length * 5)}s` } as React.CSSProperties}>
+        {[...topCategories, ...topCategories].map((cat, idx) => (
+          <div key={`${cat.id}-scroll-${idx}`} className="w-[42vw] min-w-[155px] sm:w-[260px] flex-shrink-0">
+            {renderCard(cat, `scroll-${idx}`)}
           </div>
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   );
 }

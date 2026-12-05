@@ -1,0 +1,47 @@
+# Consolidate Glow Park / B Block Extension cannibalization
+/b-block-extension-new-booking /samundri-road-glow-park-block/ 301
+/b-block-extension-new-booking/ /samundri-road-glow-park-block/ 301
+
+# Permanent 301 trailing-slash normalization for static routes
+/about /about/ 301
+/admin /admin/ 301
+/best-housing-societies-faisalabad /best-housing-societies-faisalabad/ 301
+/citi-housing-faisalabad-block-rates /citi-housing-faisalabad-block-rates/ 301
+/commercial-plots-citi-housing-faisalabad /commercial-plots-citi-housing-faisalabad/ 301
+/contact /contact/ 301
+/faqs /faqs/ 301
+/flash-deals /flash-deals/ 301
+/houses-for-rent-citi-housing-faisalabad /houses-for-rent-citi-housing-faisalabad/ 301
+/houses-for-sale-citi-housing-faisalabad /houses-for-sale-citi-housing-faisalabad/ 301
+/phase-1-sargodha-road-plots-for-sale /phase-1-sargodha-road-plots-for-sale/ 301
+/phase-2-sargodha-road-file-rates /phase-2-sargodha-road-file-rates/ 301
+/plotfinder /plotfinder/ 301
+/plots-for-sale-citi-housing-faisalabad /plots-for-sale-citi-housing-faisalabad/ 301
+/privacy /privacy/ 301
+/properties /properties/ 301
+/samundri-road-executive-block /samundri-road-executive-block/ 301
+/samundri-road-glow-park-block /samundri-road-glow-park-block/ 301
+/samundri-road-plots /samundri-road-plots/ 301
+/samundri-road-sports-arena-block /samundri-road-sports-arena-block/ 301
+/services/file-check-transfer /services/file-check-transfer/ 301
+/services/how-to-buy-plot-citi-housing /services/how-to-buy-plot-citi-housing/ 301
+/services/overseas-desk /services/overseas-desk/ 301
+/society-maps /society-maps/ 301
+/terms /terms/ 301
+/tools/area-unit-converter /tools/area-unit-converter/ 301
+/tools/construction-cost-calculator /tools/construction-cost-calculator/ 301
+/tools/home-loan-calculator /tools/home-loan-calculator/ 301
+/tools/investment-calculator /tools/investment-calculator/ 301
+/tools/land-records /tools/land-records/ 301
+
+# Permanent 301 trailing-slash normalization for known property listings
+/property/5-marla-plot-glow-park-block-citi-housing-samundri-road /property/5-marla-plot-glow-park-block-citi-housing-samundri-road/ 301
+/property/5-marla-plot-sports-arena-block-citi-housing-samundri-road /property/5-marla-plot-sports-arena-block-citi-housing-samundri-road/ 301
+/property/10-marla-house-for-sale-citi-housing-samundri-road-block-a /property/10-marla-house-for-sale-citi-housing-samundri-road-block-a/ 301
+/property/5-marla-house-citi-housing-phase-1-sargodha-road-block-c /property/5-marla-house-citi-housing-phase-1-sargodha-road-block-c/ 301
+/property/10-marla-executive-block-plot-citi-housing-samundri-road /property/10-marla-executive-block-plot-citi-housing-samundri-road/ 301
+/property/5-marla-file-phase-2-sargodha-road-block-bb-citi-housing /property/5-marla-file-phase-2-sargodha-road-block-bb-citi-housing/ 301
+/property/1-kanal-park-facing-plot-phase-1-sargodha-road-block-a /property/1-kanal-park-facing-plot-phase-1-sargodha-road-block-a/ 301
+/property/4-marla-commercial-plot-samundri-road-citi-housing-faisalabad /property/4-marla-commercial-plot-samundri-road-citi-housing-faisalabad/ 301
+/property/5-marla-house-for-rent-citi-housing-samundri-road /property/5-marla-house-for-rent-citi-housing-samundri-road/ 301
+/property/2-bed-apartment-citi-housing-faisalabad /property/2-bed-apartment-citi-housing-faisalabad/ 301

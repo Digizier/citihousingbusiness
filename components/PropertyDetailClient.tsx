@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Upload,
   CreditCard,
+  ChevronRight,
 } from 'lucide-react';
 import { getPropertyBySlug, getPropertyById, getSiteSettings, submitInquiry, DB_EVENTS } from '@/lib/db';
 import { uploadWebpImageToBucket } from '@/lib/image-compressor';
@@ -29,6 +30,42 @@ import PropertyMapBox from './PropertyMapBox';
 import SharePropertyButton from './SharePropertyButton';
 import PropertyA4Flyer from './PropertyA4Flyer';
 import PropertyA4GalleryPage from './PropertyA4GalleryPage';
+
+function getHubForProperty(property: Property): { label: string; href: string } {
+  if (property.purpose === 'rent') {
+    return { label: 'Houses for Rent', href: '/houses-for-rent-citi-housing-faisalabad/' };
+  }
+  if (property.type === 'Homes') {
+    return { label: 'Houses for Sale', href: '/houses-for-sale-citi-housing-faisalabad/' };
+  }
+  if (property.type === 'Commercial') {
+    return { label: 'Commercial Plots', href: '/commercial-plots-citi-housing-faisalabad/' };
+  }
+  if (property.type === 'Flats') {
+    return { label: 'All Properties & Flats', href: '/properties/' };
+  }
+  return { label: 'Plots for Sale', href: '/plots-for-sale-citi-housing-faisalabad/' };
+}
+
+function getGuideForProperty(property: Property): { label: string; href: string } {
+  const txt = `${property.block_name || ''} ${property.society_phase || ''} ${property.location || ''}`.toLowerCase();
+  if (txt.includes('glow park') || txt.includes('b block ext')) {
+    return { label: 'Glow Park Block Guide', href: '/samundri-road-glow-park-block/' };
+  }
+  if (txt.includes('sports arena')) {
+    return { label: 'Sports Arena Block Guide', href: '/samundri-road-sports-arena-block/' };
+  }
+  if (txt.includes('executive')) {
+    return { label: 'Executive Block Guide', href: '/samundri-road-executive-block/' };
+  }
+  if (txt.includes('phase 1')) {
+    return { label: 'Phase 1 Sargodha Road Guide', href: '/phase-1-sargodha-road-plots-for-sale/' };
+  }
+  if (txt.includes('phase 2') && txt.includes('sargodha')) {
+    return { label: 'Phase 2 Sargodha Road Files', href: '/phase-2-sargodha-road-file-rates/' };
+  }
+  return { label: 'Samundri Road Plots Hub', href: '/samundri-road-plots/' };
+}
 
 export default function PropertyDetailClient({
   slug,
@@ -56,10 +93,11 @@ export default function PropertyDetailClient({
   const [submitted, setSubmitted] = useState(false);
   const [formErr, setFormErr] = useState('');
 
-  // A4 Flyer Refs
+  // A4 Flyer Refs (mounted on-demand only during export so initial DOM avoids duplicate hidden images)
   const flyerRef = useRef<HTMLDivElement>(null);
   const galleryRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [exportingFlyer, setExportingFlyer] = useState(false);
+  const [exportMode, setExportMode] = useState<'flyer' | 'pdf' | null>(null);
 
   const loadProperty = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -186,38 +224,66 @@ export default function PropertyDetailClient({
     imageChunks.push(allImages.slice(i, i + 4));
   }
 
-  const handleSaveFlyer = async () => {
-    if (!flyerRef.current) return;
+  const handleSaveFlyer = () => {
     setExportingFlyer(true);
-    try {
-      await saveFlyerImage(flyerRef.current, `${property.slug}-flyer.png`);
-    } finally {
-      setExportingFlyer(false);
-    }
+    setExportMode('flyer');
   };
 
-  const handleSharePdf = async () => {
-    if (!flyerRef.current) return;
+  const handleSharePdf = () => {
     setExportingFlyer(true);
-    try {
-      const pages = [flyerRef.current, ...galleryRefs.current.filter((el): el is HTMLDivElement => Boolean(el))];
-      await shareMultiPageFlyerPdf(pages, property, window.location.href);
-    } finally {
-      setExportingFlyer(false);
-    }
+    setExportMode('pdf');
   };
+
+  useEffect(() => {
+    if (!exportMode || !property) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        if (cancelled || !flyerRef.current) return;
+        if (exportMode === 'flyer') {
+          await saveFlyerImage(flyerRef.current, `${property.slug}-flyer.png`);
+        } else {
+          const pages = [flyerRef.current, ...galleryRefs.current.filter((el): el is HTMLDivElement => Boolean(el))];
+          await shareMultiPageFlyerPdf(pages, property, window.location.href);
+        }
+      } finally {
+        if (!cancelled) {
+          setExportMode(null);
+          setExportingFlyer(false);
+        }
+      }
+    }, 80);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [exportMode, property]);
+
+  const hubLink = getHubForProperty(property);
+  const guideLink = getGuideForProperty(property);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
-      {/* Breadcrumb & Actions */}
+      {/* Visible Breadcrumb Trail */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold flex-wrap">
+        <Link href="/" prefetch={false} className="hover:text-emeraldDeep-800">Home</Link>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <Link href={hubLink.href} prefetch={false} className="hover:text-emeraldDeep-800">{hubLink.label}</Link>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <Link href={guideLink.href} prefetch={false} className="hover:text-emeraldDeep-800">{guideLink.label}</Link>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-emeraldDeep-950 font-bold truncate max-w-[260px] sm:max-w-md">{property.title}</span>
+      </nav>
+
+      {/* Back Link & Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/plots-for-sale-citi-housing-faisalabad/"
+          href={hubLink.href}
           prefetch={false}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-emeraldDeep-800 hover:text-brassGold-600"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Listings</span>
+          <span>Back to {hubLink.label}</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <SharePropertyButton property={property} />
@@ -250,7 +316,9 @@ export default function PropertyDetailClient({
           <div className="bg-white border border-stoneCream-200 rounded-3xl overflow-hidden shadow-sm">
             <ShimmerImage
               src={allImages[activeImageIdx] || '/images/cat-plots.webp'}
-              alt={`${property.title} — Photo ${activeImageIdx + 1}`}
+              alt={`${property.title} — ${property.location} Photo ${activeImageIdx + 1}`}
+              width={800}
+              height={500}
               priority={true}
               wrapperClassName="aspect-[16/10] w-full"
             />
@@ -266,11 +334,19 @@ export default function PropertyDetailClient({
                     key={`${img}-${idx}`}
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
+                    aria-label={`View photo ${idx + 1} of ${property.title}`}
                     className={`w-20 h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                       idx === activeImageIdx ? 'border-emeraldDeep-800 scale-105' : 'border-transparent opacity-70'
                     }`}
                   >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt={`${property.title} — View ${idx + 1}`}
+                      width={80}
+                      height={56}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
@@ -380,13 +456,57 @@ export default function PropertyDetailClient({
           </div>
 
           <PropertyMapBox location={property.location} mapUrl={property.map_url} />
+
+          {/* Sector Guide & Related Citi Housing Resources */}
+          <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-6 space-y-3 shadow-sm">
+            <h2 className="font-serif text-lg font-bold text-emeraldDeep-950">
+              Related Citi Housing Guides, Rates &amp; Verification
+            </h2>
+            <p className="text-xs text-slate-600">
+              Compare block-wise asking prices, inspect society ledger verification steps, or calculate projected returns before paying token money.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold">
+              <Link
+                href={guideLink.href}
+                prefetch={false}
+                className="flex items-center justify-between p-3 rounded-xl bg-stoneCream-50 hover:bg-emeraldDeep-50 text-emeraldDeep-900 border border-stoneCream-200"
+              >
+                <span>{guideLink.label}</span>
+                <ChevronRight className="w-4 h-4 text-brassGold-600" />
+              </Link>
+              <Link
+                href="/citi-housing-faisalabad-block-rates/"
+                prefetch={false}
+                className="flex items-center justify-between p-3 rounded-xl bg-stoneCream-50 hover:bg-emeraldDeep-50 text-emeraldDeep-900 border border-stoneCream-200"
+              >
+                <span>2026 Block Rates Index</span>
+                <ChevronRight className="w-4 h-4 text-brassGold-600" />
+              </Link>
+              <Link
+                href="/services/file-check-transfer/"
+                prefetch={false}
+                className="flex items-center justify-between p-3 rounded-xl bg-stoneCream-50 hover:bg-emeraldDeep-50 text-emeraldDeep-900 border border-stoneCream-200"
+              >
+                <span>File Check &amp; FDA Registry Status</span>
+                <ChevronRight className="w-4 h-4 text-brassGold-600" />
+              </Link>
+              <Link
+                href="/tools/investment-calculator/"
+                prefetch={false}
+                className="flex items-center justify-between p-3 rounded-xl bg-stoneCream-50 hover:bg-emeraldDeep-50 text-emeraldDeep-900 border border-stoneCream-200"
+              >
+                <span>Property Investment &amp; ROI Calculator</span>
+                <ChevronRight className="w-4 h-4 text-brassGold-600" />
+              </Link>
+            </div>
+          </section>
         </div>
 
         {/* Right 4 Columns: Direct Desk Contact & Property Inquiry / Token Proof Form */}
         <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
           <div className="bg-emeraldDeep-900 text-white rounded-3xl p-5 space-y-4 shadow-lg">
             <div className="flex items-center gap-3">
-              <img src="/logo.webp" alt="Property Bank Real Estate" className="w-12 h-12 object-contain flex-shrink-0" />
+              <img src="/logo.webp" alt="Property Bank Real Estate" width={48} height={48} className="w-12 h-12 object-contain flex-shrink-0" />
               <div>
                 <div className="font-extrabold text-base leading-tight">Property Bank Real Estate</div>
                 <div className="text-xs text-brassGold-300 font-semibold">Asif Sadiq • Samundri Rd Office</div>
@@ -534,23 +654,25 @@ export default function PropertyDetailClient({
         </aside>
       </div>
 
-      {/* Hidden A4 Flyer Render Container */}
-      <div aria-hidden="true" className="fixed -left-[9999px] top-0 pointer-events-none">
-        <PropertyA4Flyer ref={flyerRef} property={property} settings={settings} />
-        {imageChunks.map((chunk, idx) => (
-          <PropertyA4GalleryPage
-            key={idx}
-            ref={(el) => {
-              galleryRefs.current[idx] = el;
-            }}
-            property={property}
-            images={chunk}
-            pageNumber={idx + 2}
-            totalPages={imageChunks.length + 1}
-            settings={settings}
-          />
-        ))}
-      </div>
+      {/* On-Demand Hidden A4 Flyer Render Container (only mounted while exporting) */}
+      {exportMode && (
+        <div aria-hidden="true" className="fixed -left-[9999px] top-0 pointer-events-none">
+          <PropertyA4Flyer ref={flyerRef} property={property} settings={settings} />
+          {imageChunks.map((chunk, idx) => (
+            <PropertyA4GalleryPage
+              key={idx}
+              ref={(el) => {
+                galleryRefs.current[idx] = el;
+              }}
+              property={property}
+              images={chunk}
+              pageNumber={idx + 2}
+              totalPages={imageChunks.length + 1}
+              settings={settings}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

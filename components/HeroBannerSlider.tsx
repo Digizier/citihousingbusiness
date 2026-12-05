@@ -10,6 +10,12 @@ const DEFAULT_BANNERS: HeroBanner[] = [
   { id: 'b-3', image_url: '/images/banner-colonnade-v2.webp', mobile_image_url: '/images/banner-colonnade-v2.webp', is_active: true, sort_order: 3 },
 ];
 
+const BANNER_ALTS = [
+  'Citi Housing Samundri Road Main Gate Faisalabad — Property Bank Real Estate',
+  'Citi Housing Grand Boulevard Faisalabad — Plots and Houses',
+  'Citi Housing Colonnade Commercial Faisalabad — Property Bank',
+];
+
 export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] }) {
   const activeBanners = banners.length > 0 ? banners : DEFAULT_BANNERS;
   const [current, setCurrent] = useState(0);
@@ -26,17 +32,22 @@ export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] })
 
   return (
     <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-stoneCream-200 bg-emeraldDeep-950 shadow-md">
-      {/* Stacked crossfade banner layers — slide 0 eager LCP, slides 1+ pre-decoded for zero flash */}
+      {/* Stacked crossfade banner layers — slide 0 eager LCP, slides 1+ lazy */}
       <div className="relative w-full aspect-[16/7] sm:aspect-[16/6] max-h-[420px]">
         {activeBanners.map((item, idx) => {
           const isCurrent = idx === safeIndex;
           const imgSrc = item.image_url || item.mobile_image_url;
-          return (
+          const mobileSrc = item.mobile_image_url;
+          const altText =
+            BANNER_ALTS[idx] ||
+            `Citi Housing Faisalabad Sector Showcase ${idx + 1} — Property Bank Real Estate`;
+          const imgEl = (
             <img
-              key={item.id || imgSrc}
               src={imgSrc}
-              alt={`Property Bank Citi Housing Faisalabad Showcase ${idx + 1}`}
-              loading="eager"
+              alt={altText}
+              width={1280}
+              height={480}
+              loading={idx === 0 ? 'eager' : 'lazy'}
               decoding="async"
               fetchPriority={idx === 0 ? 'high' : 'low'}
               draggable={false}
@@ -45,6 +56,15 @@ export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] })
               }`}
             />
           );
+          if (mobileSrc && mobileSrc !== imgSrc) {
+            return (
+              <picture key={item.id || imgSrc}>
+                <source media="(max-width: 639px)" srcSet={mobileSrc} />
+                {imgEl}
+              </picture>
+            );
+          }
+          return <React.Fragment key={item.id || imgSrc}>{imgEl}</React.Fragment>;
         })}
       </div>
 

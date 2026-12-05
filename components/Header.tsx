@@ -114,124 +114,157 @@ export default function Header({
               Home
             </Link>
 
-            {/* Listings Dropdown */}
+            {/* Listings Dropdown (always in SSR DOM for crawler discovery, shown via CSS hover/focus or click) */}
             <div
-              className="relative"
+              className="relative group"
               onMouseEnter={() => setOpenDropdown('listings')}
               onMouseLeave={() => setOpenDropdown(null)}
             >
               <button
                 type="button"
+                aria-expanded={openDropdown === 'listings'}
+                onClick={() => setOpenDropdown(openDropdown === 'listings' ? null : 'listings')}
                 className="flex items-center gap-1 px-3 py-2 rounded-xl hover:bg-stoneCream-100 transition-colors"
               >
                 <span>Listings</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-              {openDropdown === 'listings' && (
-                <div className="absolute top-full left-0 w-64 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2 z-50">
-                  <Link href="/plots-for-sale-citi-housing-faisalabad/" prefetch={false} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
+              <div
+                className={`absolute top-full left-0 pt-1 z-50 transition-all duration-150 ${
+                  openDropdown === 'listings'
+                    ? 'visible opacity-100 pointer-events-auto'
+                    : 'invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
+                }`}
+              >
+                <div className="w-64 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2">
+                  <Link href="/plots-for-sale-citi-housing-faisalabad/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
                     Plots for Sale (5M, 7M, 10M, 1K)
                   </Link>
-                  <Link href="/houses-for-sale-citi-housing-faisalabad/" prefetch={false} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
+                  <Link href="/houses-for-sale-citi-housing-faisalabad/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
                     Houses &amp; Designer Villas
                   </Link>
-                  <Link href="/commercial-plots-citi-housing-faisalabad/" prefetch={false} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
+                  <Link href="/commercial-plots-citi-housing-faisalabad/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
                     Commercial Plots &amp; Shops
                   </Link>
-                  <Link href="/houses-for-rent-citi-housing-faisalabad/" prefetch={false} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
+                  <Link href="/houses-for-rent-citi-housing-faisalabad/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
                     Houses &amp; Portions for Rent
                   </Link>
-                  <Link href="/flash-deals/" prefetch={false} className="block px-4 py-2.5 text-xs font-bold text-brassGold-700 hover:bg-brassGold-50">
+                  <Link href="/properties/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-semibold hover:bg-stoneCream-50 hover:text-emeraldDeep-800">
+                    All Properties &amp; Apartments
+                  </Link>
+                  <Link href="/flash-deals/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-bold text-brassGold-700 hover:bg-brassGold-50">
                     Flash Deals &amp; Urgent Offers
                   </Link>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Phase Guides Dropdown */}
             <div
-              className="relative"
+              className="relative group"
               onMouseEnter={() => setOpenDropdown('phases')}
               onMouseLeave={() => setOpenDropdown(null)}
             >
               <button
                 type="button"
+                aria-expanded={openDropdown === 'phases'}
+                onClick={() => setOpenDropdown(openDropdown === 'phases' ? null : 'phases')}
                 className="flex items-center gap-1 px-3 py-2 rounded-xl hover:bg-stoneCream-100 transition-colors"
               >
                 <span>Phases &amp; Rates</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-              {openDropdown === 'phases' && (
-                <div className="absolute top-full left-0 w-72 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2 z-50">
-                  <Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} className="block px-4 py-2.5 text-xs font-bold text-emeraldDeep-800 hover:bg-stoneCream-50">
+              <div
+                className={`absolute top-full left-0 pt-1 z-50 transition-all duration-150 ${
+                  openDropdown === 'phases'
+                    ? 'visible opacity-100 pointer-events-auto'
+                    : 'invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
+                }`}
+              >
+                <div className="w-72 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2">
+                  <Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2.5 text-xs font-bold text-emeraldDeep-800 hover:bg-stoneCream-50">
                     All Block Rates Index (2026)
                   </Link>
-            <Link href="/samundri-road-plots/" prefetch={false} className="block px-4 py-2 text-xs font-bold hover:bg-stoneCream-50">
+                  <Link href="/samundri-road-plots/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-bold hover:bg-stoneCream-50">
                     Samundri Road Plots Hub (A–F, Glow, Sports, Exec)
                   </Link>
-                  <Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Phase 1 Sargodha Road (Blocks A–G)
                   </Link>
-                  <Link href="/phase-2-sargodha-road-file-rates/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/phase-2-sargodha-road-file-rates/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Phase 2 Sargodha Road (Blocks AA–EE)
                   </Link>
-                  <Link href="/samundri-road-glow-park-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/samundri-road-glow-park-block/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Samundri Rd — Glow Park (B Block Ext)
                   </Link>
-                  <Link href="/samundri-road-sports-arena-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/samundri-road-sports-arena-block/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Samundri Rd — Sports Arena (2-Yr Plan)
                   </Link>
-                  <Link href="/samundri-road-executive-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/samundri-road-executive-block/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Samundri Rd — Executive Block
                   </Link>
-                  <Link href="/b-block-extension-new-booking/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
-                    B Block Extension (Glow Park Guide)
-                  </Link>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Services & Tools Dropdown */}
             <div
-              className="relative"
+              className="relative group"
               onMouseEnter={() => setOpenDropdown('services')}
               onMouseLeave={() => setOpenDropdown(null)}
             >
               <button
                 type="button"
+                aria-expanded={openDropdown === 'services'}
+                onClick={() => setOpenDropdown(openDropdown === 'services' ? null : 'services')}
                 className="flex items-center gap-1 px-3 py-2 rounded-xl hover:bg-stoneCream-100 transition-colors"
               >
                 <span>Services &amp; Tools</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-              {openDropdown === 'services' && (
-                <div className="absolute top-full left-0 w-72 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2 z-50">
-                  <Link href="/services/file-check-transfer/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+              <div
+                className={`absolute top-full left-0 pt-1 z-50 transition-all duration-150 ${
+                  openDropdown === 'services'
+                    ? 'visible opacity-100 pointer-events-auto'
+                    : 'invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
+                }`}
+              >
+                <div className="w-72 bg-white rounded-2xl shadow-xl border border-stoneCream-200 py-2">
+                  <Link href="/services/file-check-transfer/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     File Check, Transfer &amp; FDA Status
                   </Link>
-                  <Link href="/services/how-to-buy-plot-citi-housing/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/services/how-to-buy-plot-citi-housing/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     How to Buy a Plot (7 Steps)
                   </Link>
-                  <Link href="/services/overseas-desk/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/services/overseas-desk/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Overseas Pakistani Desk
                   </Link>
-                  <Link href="/society-maps/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/society-maps/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Society Master Plans &amp; Maps
                   </Link>
-                  <Link href="/plotfinder/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/plotfinder/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Interactive Plot Finder
                   </Link>
-                  <Link href="/tools/investment-calculator/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/tools/investment-calculator/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Property Investment Calculator
                   </Link>
-                  <Link href="/tools/construction-cost-calculator/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/tools/construction-cost-calculator/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Construction Cost Calculator
                   </Link>
-                  <Link href="/best-housing-societies-faisalabad/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                  <Link href="/tools/home-loan-calculator/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                    Home Loan EMI Calculator
+                  </Link>
+                  <Link href="/tools/area-unit-converter/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                    Marla &amp; Kanal Area Converter
+                  </Link>
+                  <Link href="/tools/land-records/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
+                    PLRA Arazi &amp; Land Records Guide
+                  </Link>
+                  <Link href="/best-housing-societies-faisalabad/" prefetch={false} onClick={() => setOpenDropdown(null)} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Faisalabad Societies Comparison
                   </Link>
                 </div>
-              )}
+              </div>
             </div>
 
             <Link href="/faqs/" prefetch={false} className="px-3 py-2 rounded-xl hover:bg-stoneCream-100 transition-colors">
@@ -304,12 +337,15 @@ export default function Header({
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Citi Housing Phases &amp; Rates
-            </h3>
+            </div>
             <div className="grid grid-cols-1 gap-1.5 text-xs font-semibold">
               <Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
                 All Block Rates Index 2026
+              </Link>
+              <Link href="/samundri-road-plots/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
+                Samundri Road Plots Hub (A–F, Glow, Sports)
               </Link>
               <Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
                 Phase 1 Sargodha Road (Blocks A–G)
@@ -318,7 +354,7 @@ export default function Header({
                 Phase 2 Sargodha Road (AA–EE Files)
               </Link>
               <Link href="/samundri-road-glow-park-block/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
-                Samundri Rd — Glow Park Block
+                Samundri Rd — Glow Park (B Block Ext)
               </Link>
               <Link href="/samundri-road-sports-arena-block/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
                 Samundri Rd — Sports Arena Block
@@ -326,16 +362,13 @@ export default function Header({
               <Link href="/samundri-road-executive-block/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
                 Samundri Rd — Executive Block
               </Link>
-              <Link href="/b-block-extension-new-booking/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="px-3 py-2.5 rounded-xl border border-stoneCream-200">
-                B Block Extension (New Booking)
-              </Link>
             </div>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Consultancy, Tools &amp; Maps
-            </h3>
+            </div>
             <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
               <Link href="/services/file-check-transfer/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
                 File Check &amp; FDA
@@ -349,11 +382,23 @@ export default function Header({
               <Link href="/society-maps/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
                 Society Maps
               </Link>
+              <Link href="/plotfinder/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
+                Plot Finder
+              </Link>
               <Link href="/tools/investment-calculator/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
                 ROI Calculator
               </Link>
               <Link href="/tools/construction-cost-calculator/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
                 Construction Cost
+              </Link>
+              <Link href="/tools/home-loan-calculator/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
+                Home Loan EMI
+              </Link>
+              <Link href="/tools/area-unit-converter/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
+                Marla Converter
+              </Link>
+              <Link href="/tools/land-records/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
+                PLRA Land Records
               </Link>
               <Link href="/best-housing-societies-faisalabad/" prefetch={false} onClick={() => onMobileMenuToggle(false)} className="p-2.5 rounded-xl border border-stoneCream-200">
                 Society Comparison

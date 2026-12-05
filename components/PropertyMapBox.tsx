@@ -68,9 +68,9 @@ export default function PropertyMapBox({
             <MapPin className="w-4 h-4 text-red-600 fill-red-500" />
           </div>
           <div>
-            <h3 className="font-bold text-sm sm:text-base text-emeraldDeep-950 leading-tight">
+            <h2 className="font-bold text-sm sm:text-base text-emeraldDeep-950 leading-tight">
               Interactive Location &amp; GPS Navigation
-            </h3>
+            </h2>
             <p className="text-xs text-slate-600 mt-0.5">{queryText}</p>
           </div>
         </div>

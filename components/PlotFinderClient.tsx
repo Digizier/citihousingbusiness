@@ -89,8 +89,13 @@ export default function PlotFinderClient({ initialItems }: { initialItems: Prope
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {Array.from({ length: 4 }).map((_, i) => <PropertyCardSkeleton key={i} compact />)}
+        <div className="space-y-4">
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+            Searching Matching Citi Housing Plots...
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {Array.from({ length: 4 }).map((_, i) => <PropertyCardSkeleton key={i} compact />)}
+          </div>
         </div>
       ) : items.length === 0 ? (
         <div className="bg-white border border-stoneCream-200 rounded-3xl p-8 text-center space-y-3">
@@ -119,8 +124,13 @@ export default function PlotFinderClient({ initialItems }: { initialItems: Prope
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {items.map((p) => <PropertyCard key={p.id} property={p} compact />)}
+        <div className="space-y-4">
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+            Matching Citi Housing Listings ({items.length})
+          </h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {items.map((p) => <PropertyCard key={p.id} property={p} compact />)}
+          </div>
         </div>
       )}
     </div>

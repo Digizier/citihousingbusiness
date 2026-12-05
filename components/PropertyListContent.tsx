@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Search,
   SlidersHorizontal,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/db';
 import { Property, Category, Subcategory, SiteSettings } from '@/lib/types';
 import { CITI_PHASES, CITI_BLOCKS } from '@/lib/constants';
+import { buildFaqPageSchema } from '@/lib/seo-schema';
 import PropertyCard from './PropertyCard';
 import PropertyCardSkeleton from './PropertyCardSkeleton';
 import PropertyAlertBox from './PropertyAlertBox';
@@ -361,6 +363,7 @@ export default function PropertyListContent({
         <div className="grid grid-cols-3 gap-1.5">
           {[
             { val: '', label: 'Any' },
+            { val: '4', label: '4 Marla' },
             { val: '5', label: '5 Marla' },
             { val: '7', label: '7 Marla' },
             { val: '10', label: '10 Marla' },
@@ -481,6 +484,22 @@ export default function PropertyListContent({
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      {seoContent?.faqs && seoContent.faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildFaqPageSchema(seoContent.faqs)).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+
+      {/* Visible Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold flex-wrap">
+        <Link href="/" prefetch={false} className="hover:text-emeraldDeep-800">Home</Link>
+        <ChevronRight className="w-3.5 h-3.5" />
+        <span className="text-emeraldDeep-950 font-bold">{title}</span>
+      </nav>
+
       {/* Page Header + Live Search */}
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -541,6 +560,12 @@ export default function PropertyListContent({
 
         {/* Results Grid (Strictly 8 per page + Numbered Pagination) */}
         <div className="lg:col-span-9 space-y-6">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+              {loading ? 'Loading Verified Listings...' : `${total} Active Listing${total === 1 ? '' : 's'} in Citi Housing Faisalabad`}
+            </h2>
+          </div>
+
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -689,7 +714,7 @@ export default function PropertyListContent({
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
           <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden">
             <div className="p-4 border-b border-stoneCream-200 flex items-center justify-between">
-              <h3 className="font-extrabold text-sm text-emeraldDeep-950">Filter Properties</h3>
+              <h2 className="font-extrabold text-sm text-emeraldDeep-950">Filter Properties</h2>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}

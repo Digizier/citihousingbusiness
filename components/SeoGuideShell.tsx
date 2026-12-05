@@ -7,7 +7,7 @@ import { getProperties } from '@/lib/db';
 import { Property } from '@/lib/types';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
 import { buildWhatsAppHref } from '@/lib/utils';
-import { buildBreadcrumbJsonLd } from '@/lib/seo-schema';
+import { buildBreadcrumbJsonLd, buildFaqPageSchema, buildGuideArticleSchema } from '@/lib/seo-schema';
 import PropertyCard from './PropertyCard';
 import PropertyCardSkeleton from './PropertyCardSkeleton';
 import PropertyMapBox from './PropertyMapBox';
@@ -83,6 +83,12 @@ export default function SeoGuideShell({
     { name: 'Home', url: '/' },
     { name: config.breadcrumbName, url: config.canonicalPath },
   ]);
+  const articleSchema = buildGuideArticleSchema({
+    title: config.h1,
+    description: config.directAnswer,
+    url: config.canonicalPath,
+  });
+  const faqSchema = config.faqs && config.faqs.length > 0 ? buildFaqPageSchema(config.faqs) : null;
 
   const waHref = buildWhatsAppHref(
     `Assalam-o-Alaikum Property Bank, I read your guide "${config.breadcrumbName}" and want to confirm today's live rate.`
@@ -96,6 +102,20 @@ export default function SeoGuideShell({
           __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c'),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c'),
+        }}
+      />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
 
       {/* Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold flex-wrap">
@@ -111,10 +131,14 @@ export default function SeoGuideShell({
             <ShieldCheck className="w-3.5 h-3.5 text-brassGold-600" />
             {BUSINESS_IDENTITY.disclaimer}
           </span>
-          <span className="inline-flex items-center gap-1">
+          <Link
+            href="/about/#asif-sadiq"
+            prefetch={false}
+            className="inline-flex items-center gap-1 hover:underline text-emeraldDeep-900"
+          >
             <UserCheck className="w-3.5 h-3.5 text-emeraldDeep-700" />
-            Reviewed by {BUSINESS_IDENTITY.owner} (Property Bank)
-          </span>
+            <span>Reviewed by {BUSINESS_IDENTITY.owner} (Property Bank)</span>
+          </Link>
           <span className="inline-flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5 text-brassGold-600" />
             Last checked: {config.lastUpdated}
@@ -157,6 +181,28 @@ export default function SeoGuideShell({
             Request File Verification
           </Link>
         </div>
+
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Primary public sources:{' '}
+          <a
+            href="https://fda.gov.pk/schemes_private"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-emeraldDeep-800"
+          >
+            FDA Private Housing Schemes Registry (fda.gov.pk)
+          </a>{' '}
+          and{' '}
+          <a
+            href="https://citihousing.pk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-emeraldDeep-800"
+          >
+            Citi Housing Developer Portal (citihousing.pk)
+          </a>
+          .
+        </p>
       </header>
 
       {/* HTML Rate & Comparison Tables */}

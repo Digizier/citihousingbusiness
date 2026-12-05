@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Find a Plot in Citi Housing Faisalabad — PlotFinder | Property Bank' },
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'PlotFinder Citi Housing | Property Bank Real Estate',
   description:
-    'Search Citi Housing Faisalabad plots by block, size and budget — 5 Marla, 7 Marla, 10 Marla and 1 Kanal. Filter live listings with Property Bank.',
-  alternates: { canonical: '/plotfinder/' },
-};
+    'Filter Citi Housing Faisalabad plots by block, phase, and size across Samundri Road and Sargodha Road. Live desk support on 0302 8658450.',
+  canonicalPath: '/plotfinder/',
+  absoluteTitle: true,
+});
 
 export default function PlotFinderLayout({ children }: { children: React.ReactNode }) {
   return children;

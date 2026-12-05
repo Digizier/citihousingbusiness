@@ -49,9 +49,9 @@ export default function PropertyAlertBox({ purpose = 'buy' }: { purpose?: 'buy' 
           <BellRing className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-extrabold text-base sm:text-lg text-emeraldDeep-950">
+          <h2 className="font-extrabold text-base sm:text-lg text-emeraldDeep-950">
             {purpose === 'rent' ? 'New Rental House & Apartment Alert' : 'New Property Alert Subscription'}
-          </h3>
+          </h2>
           <p className="text-xs text-slate-600">
             {purpose === 'rent'
               ? 'Get notified on WhatsApp when a 5 Marla, 10 Marla house or apartment becomes available for rent in your target block.'

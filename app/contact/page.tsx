@@ -1,26 +1,43 @@
 import type { Metadata } from 'next';
 import { Phone, Mail, MapPin, Star, ExternalLink, Clock } from 'lucide-react';
-import { BUSINESS_IDENTITY } from '@/lib/constants';
+import { BUSINESS_IDENTITY, buildRouteMetadata } from '@/lib/constants';
 import RequirementForm from '@/components/RequirementForm';
 import PropertyMapBox from '@/components/PropertyMapBox';
+import { buildBreadcrumbJsonLd } from '@/lib/seo-schema';
 
-export const metadata: Metadata = {
-  title: 'Contact Property Bank Real Estate — Citi Housing Samundri Road',
-  description:
-    'Visit Property Bank Real Estate (Since 2017) at Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road. Mon–Sat 11 AM–7 PM • 24/7 WhatsApp 0302 8658450.',
-  alternates: { canonical: '/contact/' },
-};
+const PAGE_DESC =
+  'Visit Property Bank Real Estate at Office 11 AA Commercial, Citi Housing Samundri Road Faisalabad. Mon–Sat 11 AM–7 PM • 24/7 WhatsApp 0302 8658450.';
+
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Contact Us — Samundri Rd Desk',
+  description: PAGE_DESC,
+  canonicalPath: '/contact/',
+});
 
 export default function ContactPage() {
+  const breadcrumbSchema = buildBreadcrumbJsonLd([
+    { name: 'Home', url: '/' },
+    { name: 'Contact', url: '/contact/' },
+  ]);
+
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-8 space-y-6">
-      <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-5">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+      />
+
+      <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-5">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
           Contact Property Bank Real Estate — Samundri Road Office
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {BUSINESS_IDENTITY.disclaimer} Visit our office in person Monday through Saturday or message <strong>{BUSINESS_IDENTITY.owner}</strong> 24/7 on WhatsApp for live rates, plot verification, and unedited street video walkthroughs.
         </p>
+
+        <h2 className="font-serif text-lg font-bold text-emeraldDeep-950 pt-1">
+          Office NAP, Walk-In Timings &amp; 24/7 Helpline
+        </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1 text-xs sm:text-sm">
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
@@ -71,13 +88,17 @@ export default function ContactPage() {
             <span>Open Directions in Google Maps</span>
           </a>
         </div>
-      </div>
+      </section>
 
-      {/* Live GPS Navigation & Pin Map for Office 11 AA Commercial */}
-      <PropertyMapBox
-        location="Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road"
-        mapUrl={BUSINESS_IDENTITY.googleMapsUrl}
-      />
+      <section className="space-y-3">
+        <h2 className="font-serif text-lg font-bold text-emeraldDeep-950 px-1">
+          Directions to Office 11 AA Commercial (GPS Pin)
+        </h2>
+        <PropertyMapBox
+          location="Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road"
+          mapUrl={BUSINESS_IDENTITY.googleMapsUrl}
+        />
+      </section>
 
       <RequirementForm />
     </div>

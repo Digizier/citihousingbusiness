@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import SeoGuideShell from '@/components/SeoGuideShell';
 import { getProperties } from '@/lib/db';
-import { RATES_LAST_CHECKED } from '@/lib/rates-data';
+import { buildRouteMetadata } from '@/lib/constants';
+import { RATES_LAST_CHECKED, UTILITY_SUMMARY_LINE } from '@/lib/rates-data';
 
-export const metadata: Metadata = {
-  title: 'Overseas Pakistani Property Desk — Citi Housing Faisalabad',
-  description:
-    'Buy plots, houses or investment apartments in Citi Housing Faisalabad from UK, UAE, USA or KSA with 24/7 WhatsApp video tours, PoA guidance & ledger checks.',
-  alternates: { canonical: '/services/overseas-desk/' },
-};
+const PAGE_DESC =
+  'Buy plots, houses or apartments in Citi Housing Faisalabad from UK, UAE, USA or KSA with 24/7 WhatsApp video tours, PoA steps & ledger checks.';
+
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Overseas Pakistani Desk 2026',
+  description: PAGE_DESC,
+  canonicalPath: '/services/overseas-desk/',
+});
 
 export default async function OverseasDeskPage() {
   const initialRes = await getProperties({ purpose: 'buy', limit: 4 });
@@ -40,8 +43,22 @@ export default async function OverseasDeskPage() {
           {
             heading: 'Trusted On-Ground Representation Since 2017',
             body: [
-              'With 363+ Google reviews (4.5★) and a physical headquarters at Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Property Bank acts as your direct representative in Faisalabad.',
-              'Whether investing in a cash-possession 5 Marla plot in Glow Park (B Block Extension), a 2-year installment plot in Sports Arena Block, a built 10 Marla rental house, or a modern apartment, contact 0302 8658450 anytime.',
+              'Buying property in Faisalabad while living in London, Dubai, Riyadh, Toronto, or New York carries two main fears: inaccurate asking prices and unverified allotment paperwork. With 363+ Google reviews (4.5★) and a permanent office inside Main Commercial Market at Office 11 AA Commercial, Citi Housing Samundri Road, Property Bank Real Estate serves as your accountable on-ground representative.',
+              'Before recommending any unit — whether a cash-possession 5 Marla plot in Glow Park (B Block Extension), a 2-year installment plot in Sports Arena Block, a built 10 Marla family villa, or a modern lock-and-leave apartment — Asif Sadiq verifies physical street conditions and official society counter records.',
+            ],
+          },
+          {
+            heading: 'Live Unedited Video Inspections & Written Ledger Scans',
+            body: [
+              'Generic brochure photos never tell the full story of a street. For every shortlisted property, our Samundri Road team films a continuous, unedited WhatsApp video starting from the main block landmark right up to the exact plot pegs or front gate of the house.',
+              'Once you shortlist a property, we share high-resolution scans of the society office ledger printout, No Demand Certificate (NDC) status, and seller CNIC verification before you remit token funds through official banking channels.',
+            ],
+          },
+          {
+            heading: 'Power of Attorney (PoA), Payment Safety & Rental Management',
+            body: [
+              `Overseas buyers can either schedule biometric transfer during a short visit to Pakistan or authorize a trusted blood relative via a Pakistan Consulate/Embassy-attested Special Power of Attorney (subject to society verification rules). ${UTILITY_SUMMARY_LINE}`,
+              'After transfer, families seeking passive income can also use our rental desk to place verified family tenants in 5 Marla (PKR 65,000–95,000/month) or 10 Marla (PKR 1.15–1.55 Lac/month) houses. Message +92 302 8658450 anytime.',
             ],
           },
         ],
@@ -53,6 +70,14 @@ export default async function OverseasDeskPage() {
           {
             q: 'What hours can overseas buyers call Property Bank?',
             a: 'Walk-in office hours are Mon–Sat 11 AM–7 PM PKT (closed Sun & 25 Dec), while our phone and WhatsApp advisory desk operates 24/7 at +92 302 8658450.',
+          },
+          {
+            q: 'How do overseas buyers pay safely without handing cash to individuals?',
+            a: 'Payments are structured through bank-to-bank transfers, Roshan Digital / local banking channels, and crossed bank pay-orders issued against verified NDC transfer documents.',
+          },
+          {
+            q: 'Can Property Bank manage renting out my newly built Citi Housing house?',
+            a: 'Yes — our desk screens family tenants, prepares formal 11-month lease agreements with security deposits, and assists with tenant verification.',
           },
         ],
         listingFilter: { purpose: 'buy' },

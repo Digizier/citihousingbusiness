@@ -82,14 +82,19 @@ export default function Footer({ settings }: { settings: SiteSettings | null }) 
                 Phases &amp; Listings
               </h2>
               <ul className="space-y-1 text-xs text-stoneCream-200/80">
-                <li><Link href="/plots-for-sale-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Plots for Sale</Link></li>
-                <li><Link href="/houses-for-sale-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Houses &amp; Villas</Link></li>
-                <li><Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">2026 Block Rates</Link></li>
-                <li><Link href="/samundri-road-plots/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Samundri Road Hub</Link></li>
-                <li><Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Phase 1 Sargodha Rd</Link></li>
-                <li><Link href="/phase-2-sargodha-road-file-rates/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Phase 2 File Rates</Link></li>
-                <li><Link href="/samundri-road-glow-park-block/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Glow Park Block</Link></li>
-                <li><Link href="/samundri-road-sports-arena-block/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Sports Arena Block</Link></li>
+                <li><Link href="/plots-for-sale-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Plots for Sale</Link></li>
+                <li><Link href="/houses-for-sale-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Houses &amp; Villas</Link></li>
+                <li><Link href="/commercial-plots-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Commercial Plots</Link></li>
+                <li><Link href="/houses-for-rent-citi-housing-faisalabad/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Houses for Rent</Link></li>
+                <li><Link href="/properties/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">All Properties &amp; Flats</Link></li>
+                <li><Link href="/flash-deals/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Flash Deals</Link></li>
+                <li><Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">2026 Block Rates</Link></li>
+                <li><Link href="/samundri-road-plots/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Samundri Road Hub</Link></li>
+                <li><Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Phase 1 Sargodha Rd</Link></li>
+                <li><Link href="/phase-2-sargodha-road-file-rates/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Phase 2 File Rates</Link></li>
+                <li><Link href="/samundri-road-glow-park-block/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Glow Park (B Block Ext)</Link></li>
+                <li><Link href="/samundri-road-sports-arena-block/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Sports Arena Block</Link></li>
+                <li><Link href="/samundri-road-executive-block/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Executive Block</Link></li>
               </ul>
             </div>
             <div>
@@ -97,13 +102,17 @@ export default function Footer({ settings }: { settings: SiteSettings | null }) 
                 Services &amp; Tools
               </h2>
               <ul className="space-y-1 text-xs text-stoneCream-200/80">
-                <li><Link href="/services/file-check-transfer/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">File Check &amp; FDA</Link></li>
-                <li><Link href="/services/how-to-buy-plot-citi-housing/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">How to Buy Guide</Link></li>
-                <li><Link href="/services/overseas-desk/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Overseas Desk</Link></li>
-                <li><Link href="/society-maps/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Society Location &amp; Maps</Link></li>
-                <li><Link href="/tools/investment-calculator/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">ROI Calculator</Link></li>
-                <li><Link href="/tools/construction-cost-calculator/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Construction Cost</Link></li>
-                <li><Link href="/best-housing-societies-faisalabad/" prefetch={false} className="inline-block py-1.5 hover:text-brassGold-300">Society Comparison</Link></li>
+                <li><Link href="/services/file-check-transfer/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">File Check &amp; FDA</Link></li>
+                <li><Link href="/services/how-to-buy-plot-citi-housing/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">How to Buy Guide</Link></li>
+                <li><Link href="/services/overseas-desk/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Overseas Desk</Link></li>
+                <li><Link href="/society-maps/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Society Location &amp; Maps</Link></li>
+                <li><Link href="/plotfinder/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Interactive Plot Finder</Link></li>
+                <li><Link href="/tools/investment-calculator/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">ROI Calculator</Link></li>
+                <li><Link href="/tools/construction-cost-calculator/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Construction Cost</Link></li>
+                <li><Link href="/tools/home-loan-calculator/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Home Loan Calculator</Link></li>
+                <li><Link href="/tools/area-unit-converter/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Marla &amp; Sq Ft Converter</Link></li>
+                <li><Link href="/tools/land-records/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">PLRA &amp; FDA Land Records</Link></li>
+                <li><Link href="/best-housing-societies-faisalabad/" prefetch={false} className="inline-block py-1 hover:text-brassGold-300">Society Comparison</Link></li>
               </ul>
             </div>
           </div>

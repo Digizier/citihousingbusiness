@@ -182,7 +182,12 @@ export async function getProperties(filter: PropertyFilter = {}): Promise<{
     if (filter.type) query = query.eq('type', filter.type);
     if (filter.city && filter.city !== 'All Cities') query = query.ilike('city', `%${filter.city}%`);
     if (filter.society_phase && filter.society_phase !== 'All Phases') {
-      query = query.ilike('society_phase', `%${filter.society_phase}%`);
+      const safePhase = filter.society_phase.replace(/[%_,]/g, '').trim();
+      if (/^samundri(\s+road(\s*\(phase\s*2\))?)?$/i.test(safePhase)) {
+        query = query.or('society_phase.ilike.%Samundri%,location.ilike.%Samundri%');
+      } else {
+        query = query.ilike('society_phase', `%${safePhase}%`);
+      }
     }
     if (filter.block_name && filter.block_name !== 'All Blocks') {
       const safeBlock = filter.block_name.replace(/[%_,]/g, '').trim();
@@ -272,7 +277,7 @@ export async function getPropertyById(id: string): Promise<Property | null> {
   }
 }
 
-export async function getAllPropertySlugsBuildSafe(timeoutMs = 1400): Promise<string[]> {
+export async function getAllPropertySlugsBuildSafe(limit = 500, timeoutMs = 2500): Promise<string[]> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -280,11 +285,34 @@ export async function getAllPropertySlugsBuildSafe(timeoutMs = 1400): Promise<st
       .from('properties')
       .select('slug')
       .eq('is_active', true)
-      .limit(120)
+      .order('updated_at', { ascending: false })
+      .limit(limit)
       .abortSignal(controller.signal);
     clearTimeout(timer);
     if (error || !data) return [];
     return data.map((r) => r.slug).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+export async function getAllPropertySitemapEntries(
+  limit = 500,
+  timeoutMs = 2500
+): Promise<{ slug: string; updated_at?: string; created_at?: string }[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const { data, error } = await dbClient
+      .from('properties')
+      .select('slug, updated_at, created_at')
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false })
+      .limit(limit)
+      .abortSignal(controller.signal);
+    clearTimeout(timer);
+    if (error || !data) return [];
+    return data.filter((r) => Boolean(r.slug));
   } catch {
     return [];
   }

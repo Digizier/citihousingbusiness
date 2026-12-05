@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 interface ShimmerImageProps {
   src?: string;
   alt: string;
+  width?: number;
+  height?: number;
   className?: string;
   wrapperClassName?: string;
   priority?: boolean;
@@ -18,6 +20,8 @@ interface ShimmerImageProps {
 export default function ShimmerImage({
   src,
   alt,
+  width,
+  height,
   className,
   wrapperClassName,
   priority = false,
@@ -64,6 +68,8 @@ export default function ShimmerImage({
         ref={imgRef}
         src={src}
         alt={alt}
+        width={width}
+        height={height}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}

@@ -30,7 +30,27 @@ import {
 } from '@/lib/rates-data';
 import { buildWhatsAppHref, formatPKRPrice } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
+import { buildFaqPageSchema } from '@/lib/seo-schema';
 import HeroBannerSlider from '@/components/HeroBannerSlider';
+
+const HOME_FAQS = [
+  {
+    q: 'How much is a plot in Citi Housing Faisalabad (Dec 2026)?',
+    a: 'Location-dependent asking ranges sit around PKR 42.5–85 Lac for 5 Marla, PKR 73.5 Lac–1.25 Crore for 10 Marla, and PKR 1.60–3.00 Crore for 1 Kanal on Samundri Road and Phase 1 Sargodha Road, while Phase 2 Sargodha Road (AA–EE) files start around PKR 20–27 Lac for 5 Marla.',
+  },
+  {
+    q: 'Which Citi Housing Samundri Road blocks offer possession vs installments?',
+    a: 'Blocks A, B, C, D, E, F, Executive Block, and Glow Park Block (also referred to as B Block Extension) offer on-ground cash possession, whereas Sports Arena Block is currently under development with 2-year installment options.',
+  },
+  {
+    q: 'Is Citi Housing Faisalabad FDA approved?',
+    a: 'On the official fda.gov.pk registry, CITI Housing Scheme Chak 234/RB (Samundri Road) and Chak 4&5/JB (Sargodha Road Phase 1) appear as Approved, while Citi Housing Phase-II Chak 4/JB appears as Under Process.',
+  },
+  {
+    q: 'Are rentals and apartments available in Citi Housing Faisalabad?',
+    a: 'Yes, Property Bank handles verified 5 Marla and 10 Marla house rentals as well as residential apartments for both living and rental investment.',
+  },
+];
 import CategoryMarquee from '@/components/CategoryMarquee';
 import PartnersMarquee from '@/components/PartnersMarquee';
 import PropertyCard from '@/components/PropertyCard';
@@ -336,7 +356,9 @@ export default function HomeClient({
             <div className="md:col-span-5">
               <ShimmerImage
                 src={weekPick.thumbnail_url || weekPick.images?.[0]}
-                alt={weekPick.title}
+                alt={`${weekPick.title} — ${weekPick.location}`}
+                width={800}
+                height={500}
                 wrapperClassName="aspect-[16/10] md:h-full w-full"
               />
             </div>
@@ -433,7 +455,7 @@ export default function HomeClient({
             prefetch={false}
             className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold whitespace-nowrap"
           >
-            <span>View All</span>
+            <span>View All Citi Housing Plots</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -636,28 +658,17 @@ export default function HomeClient({
           </div>
 
           <div className="lg:col-span-7 bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-6 space-y-3">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(buildFaqPageSchema(HOME_FAQS)).replace(/</g, '\\u003c'),
+              }}
+            />
             <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
               Frequently Asked Questions — Citi Housing Faisalabad
             </h2>
             <div className="space-y-3 text-xs sm:text-sm">
-              {[
-                {
-                  q: 'How much is a plot in Citi Housing Faisalabad (Dec 2026)?',
-                  a: 'Location-dependent asking ranges sit around PKR 42.5–85 Lac for 5 Marla, PKR 73.5 Lac–1.25 Crore for 10 Marla, and PKR 1.60–3.00 Crore for 1 Kanal on Samundri Road and Phase 1 Sargodha Road, while Phase 2 Sargodha Road (AA–EE) files start around PKR 20–27 Lac for 5 Marla.',
-                },
-                {
-                  q: 'Which Citi Housing Samundri Road blocks offer possession vs installments?',
-                  a: 'Blocks A, B, C, D, E, F, Executive Block, and Glow Park Block (also referred to as B Block Extension) offer on-ground cash possession, whereas Sports Arena Block is currently under development with 2-year installment options.',
-                },
-                {
-                  q: 'Is Citi Housing Faisalabad FDA approved?',
-                  a: 'On the official fda.gov.pk registry, CITI Housing Scheme Chak 234/RB (Samundri Road) and Chak 4&5/JB (Sargodha Road Phase 1) appear as Approved, while Citi Housing Phase-II Chak 4/JB appears as Under Process.',
-                },
-                {
-                  q: 'Are rentals and apartments available in Citi Housing Faisalabad?',
-                  a: 'Yes, Property Bank handles verified 5 Marla and 10 Marla house rentals as well as 2-bed modern apartments for both living and rental investment.',
-                },
-              ].map((faq) => (
+              {HOME_FAQS.map((faq) => (
                 <div key={faq.q} className="p-3.5 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
                   <h3 className="font-bold text-emeraldDeep-950">{faq.q}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">{faq.a}</p>

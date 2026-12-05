@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Marla to Sq Ft Converter — Kanal, Marla, Sq Yd | Property Bank' },
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Marla to Sq Ft Converter | Property Bank Real Estate',
   description:
-    'Convert marla, kanal, square feet and square yards instantly. Free area unit converter for Citi Housing Faisalabad plots.',
-  alternates: { canonical: '/tools/area-unit-converter/' },
-};
+    'Convert Marla, Kanal, Sq. Ft, and Sq. Yards using 225 and 272.25 sq ft standards for Citi Housing Faisalabad plots and Punjab Fard records.',
+  canonicalPath: '/tools/area-unit-converter/',
+  absoluteTitle: true,
+});
 
 export default function AreaConverterLayout({ children }: { children: React.ReactNode }) {
   return children;

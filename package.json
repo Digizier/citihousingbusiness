@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node -e \"const fs=require('fs');fs.rmSync('.next',{recursive:true,force:true});fs.rmSync('out',{recursive:true,force:true});\" && next build",
+    "build": "node -e \"const fs=require('fs');fs.rmSync('.next',{recursive:true,force:true});fs.rmSync('out',{recursive:true,force:true});\" && next build && node -e \"const fs=require('fs'),p=require('path');(function d(x){if(!fs.existsSync(x))return;for(const e of fs.readdirSync(x,{withFileTypes:true})){const f=p.join(x,e.name);if(e.isDirectory())d(f);else if(e.name.toLowerCase().endsWith('.exe'))fs.rmSync(f,{force:true});}})('out');\"",
     "start": "next start",
     "lint": "next lint",
     "cf:dry-run": "npx wrangler deploy --dry-run"

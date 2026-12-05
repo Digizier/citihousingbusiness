@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { BUSINESS_IDENTITY } from '@/lib/constants';
+import { BUSINESS_IDENTITY, buildRouteMetadata } from '@/lib/constants';
 import { RATES_LAST_CHECKED } from '@/lib/rates-data';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description: 'Privacy Policy for Property Bank Real Estate (citihousingbusiness.com) — Asif Sadiq, Samundri Road, Faisalabad.',
-  alternates: { canonical: '/privacy/' },
-};
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Privacy Policy',
+  description:
+    'Privacy policy for Property Bank Real Estate (citihousingbusiness.com), Asif Sadiq, Office 11 AA Commercial, Citi Housing Samundri Road, Faisalabad.',
+  canonicalPath: '/privacy/',
+  noindex: true,
+});
 
 export default function PrivacyPage() {
   return (

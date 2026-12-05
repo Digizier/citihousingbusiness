@@ -10,7 +10,11 @@ export const BUSINESS_IDENTITY = {
   whatsappNumber: '923028658450',
   email: 'asifsadiq123@gmail.com',
   address: 'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Faisalabad, 38000, Pakistan',
-  shortAddress: '11 AA Commercial, Main Market, Citi Housing Samundri Road, Faisalabad',
+  shortAddress: 'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Faisalabad',
+  geo: {
+    lat: 31.3474,
+    lng: 73.0631,
+  },
   officeHours: 'Mon–Sat: 11:00 AM – 7:00 PM (Sun & 25 Dec Closed) • 24/7 WhatsApp Service',
   serviceHours: '24/7 Call & WhatsApp Desk (0302 8658450)',
   disclaimer:
@@ -21,14 +25,70 @@ export const BUSINESS_IDENTITY = {
     'https://www.zameen.com/agents/Faisalabad/Property_Bank_And_Developer-204676/',
   facebookUrl: 'https://www.facebook.com/share/1ENorMXvuw/',
   googleMapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Property+Bank+Real+Estate+11+AA+Commercial+Main+Commercial+Market+Citi+Housing+Samundri+Road+Faisalabad',
+    'https://www.google.com/maps/search/?api=1&query=31.3474,73.0631',
   googleMapsEmbedUrl:
-    'https://maps.google.com/maps?q=Citi%20Housing%20Samundri%20Road%20Faisalabad&t=&z=14&ie=UTF8&iwloc=&output=embed',
+    'https://maps.google.com/maps?q=31.3474,73.0631&t=&z=16&ie=UTF8&iwloc=addr&output=embed',
+  // Branded Google search fallback until verified Place ID / g.page/r review link is linked from GBP manager
   googleReviewUrl:
     'https://www.google.com/search?q=Property+Bank+Real+Estate+Faisalabad+Citi+Housing+Samundri+Road',
   gbpRatingText: '4.5',
   gbpReviewCount: 363,
+  officialReferences: {
+    fdaSchemesUrl: 'https://fda.gov.pk/schemes_private',
+    developerUrl: 'https://citihousing.pk/',
+    plraUrl: 'https://www.punjab-zameen.gov.pk/',
+  },
 };
+
+export function buildRouteMetadata(opts: {
+  pageTitle: string;
+  description: string;
+  canonicalPath: string;
+  absoluteTitle?: boolean;
+  noindex?: boolean;
+}) {
+  const fullTitle = opts.absoluteTitle
+    ? opts.pageTitle
+    : `${opts.pageTitle} | ${BUSINESS_IDENTITY.brandName}`;
+  const canonicalUrl = `${BUSINESS_IDENTITY.siteUrl}${opts.canonicalPath}`;
+
+  return {
+    title: opts.absoluteTitle ? { absolute: opts.pageTitle } : opts.pageTitle,
+    description: opts.description,
+    alternates: { canonical: opts.canonicalPath },
+    ...(opts.noindex
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+            googleBot: { index: false, follow: true },
+          },
+        }
+      : {}),
+    openGraph: {
+      type: 'website' as const,
+      locale: 'en_PK',
+      url: canonicalUrl,
+      siteName: BUSINESS_IDENTITY.brandName,
+      title: fullTitle,
+      description: opts.description,
+      images: [
+        {
+          url: '/images/banner-gate-v2.webp',
+          width: 1280,
+          height: 480,
+          alt: `${fullTitle} — Citi Housing Faisalabad`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title: fullTitle,
+      description: opts.description,
+      images: ['/images/banner-gate-v2.webp'],
+    },
+  };
+}
 
 export const CITI_PHASES = [
   'Samundri Road (Phase 2)',

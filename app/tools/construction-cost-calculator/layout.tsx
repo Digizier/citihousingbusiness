@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { buildRouteMetadata } from '@/lib/constants';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Construction Cost Calculator — Citi Housing | Property Bank' },
+export const metadata: Metadata = buildRouteMetadata({
+  pageTitle: 'Construction Cost Tool | Property Bank Real Estate',
   description:
-    'Estimate house construction cost in Citi Housing Faisalabad by marla, storeys and finish grade. Compare grey structure, standard, and luxury rates.',
-  alternates: { canonical: '/tools/construction-cost-calculator/' },
-};
+    'Calculate 2026 grey structure, A-grade turnkey, and luxury house building costs in Citi Housing Faisalabad for 5M, 7M, 10M & 1 Kanal plots.',
+  canonicalPath: '/tools/construction-cost-calculator/',
+  absoluteTitle: true,
+});
 
 export default function ConstructionCalcLayout({ children }: { children: React.ReactNode }) {
   return children;
