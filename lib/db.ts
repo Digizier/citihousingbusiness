@@ -27,9 +27,58 @@ export const DB_EVENTS = {
   ALERTS_UPDATED: 'pb_alerts_updated',
 };
 
-export function dispatchDbEvent(eventName: string) {
+const MEM_TTL_MS = 60_000;
+const clientMemoryCache = new Map<string, { ts: number; data: unknown }>();
+const inflightRequests = new Map<string, Promise<unknown>>();
+
+export function invalidateCatalogMemoryCache(prefix?: string) {
+  if (!prefix) {
+    clientMemoryCache.clear();
+    return;
+  }
+  Array.from(clientMemoryCache.keys()).forEach((k) => {
+    if (k.startsWith(prefix)) clientMemoryCache.delete(k);
+  });
+}
+
+async function cachedClientFetch<T>(key: string, fetcher: () => Promise<T>, bypassCache = false): Promise<T> {
+  if (typeof window === 'undefined') {
+    return fetcher();
+  }
+  const now = Date.now();
+  if (!bypassCache) {
+    const cached = clientMemoryCache.get(key);
+    if (cached && now - cached.ts < MEM_TTL_MS) {
+      return cached.data as T;
+    }
+  }
+  const existing = inflightRequests.get(key);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+  const promise = fetcher()
+    .then((res) => {
+      clientMemoryCache.set(key, { ts: Date.now(), data: res });
+      return res;
+    })
+    .finally(() => {
+      inflightRequests.delete(key);
+    });
+  inflightRequests.set(key, promise);
+  return promise;
+}
+
+export function dispatchDbEvent(eventName: string, skipBroadcast = false) {
   if (typeof window !== 'undefined') {
+    invalidateCatalogMemoryCache();
     window.dispatchEvent(new Event(eventName));
+    if (!skipBroadcast && 'BroadcastChannel' in window) {
+      try {
+        const ch = new BroadcastChannel('pb_catalog_sync');
+        ch.postMessage({ eventName });
+        ch.close();
+      } catch {}
+    }
   }
 }
 
@@ -242,69 +291,74 @@ export async function getAllPropertySlugsBuildSafe(timeoutMs = 1400): Promise<st
 }
 
 export async function getCategories(onlyTop = false): Promise<Category[]> {
-  try {
-    let q = dbClient
-      .from('categories')
-      .select('id, name, slug, image_url, show_in_top_categories, sort_order')
-      .order('sort_order', { ascending: true });
-    if (onlyTop) q = q.eq('show_in_top_categories', true);
-    const { data, error } = await q;
-    if (error) throw error;
-    return (data as Category[]) || [];
-  } catch {
-    return [];
-  }
+  return cachedClientFetch(`categories:${onlyTop ? 'top' : 'all'}`, async () => {
+    try {
+      let q = dbClient
+        .from('categories')
+        .select('id, name, slug, image_url, show_in_top_categories, sort_order')
+        .order('sort_order', { ascending: true });
+      if (onlyTop) q = q.eq('show_in_top_categories', true);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as Category[]) || [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function getSubcategories(categoryId?: string): Promise<Subcategory[]> {
-  try {
-    let q = dbClient
-      .from('subcategories')
-      .select('id, category_id, parent_subcategory_id, name, slug, sort_order')
-      .order('sort_order', { ascending: true });
-    if (categoryId) q = q.eq('category_id', categoryId);
-    const { data, error } = await q;
-    if (error) throw error;
-    return (data as Subcategory[]) || [];
-  } catch {
-    return [];
-  }
+  return cachedClientFetch(`subcategories:${categoryId || 'all'}`, async () => {
+    try {
+      let q = dbClient
+        .from('subcategories')
+        .select('id, category_id, parent_subcategory_id, name, slug, sort_order')
+        .order('sort_order', { ascending: true });
+      if (categoryId) q = q.eq('category_id', categoryId);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as Subcategory[]) || [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function getHeroBanners(): Promise<HeroBanner[]> {
-  try {
-    const { data, error } = await dbClient
-      .from('hero_banners')
-      .select('id, image_url, mobile_image_url, is_active, sort_order')
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true });
-    if (error) throw error;
-    return (data as HeroBanner[]) || [];
-  } catch {
-    return [];
-  }
+  return cachedClientFetch('hero_banners', async () => {
+    try {
+      const { data, error } = await dbClient
+        .from('hero_banners')
+        .select('id, image_url, mobile_image_url, is_active, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      return (data as HeroBanner[]) || [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function getSocieties(onlyActive = true): Promise<Society[]> {
-  try {
-    let q = dbClient
-      .from('societies')
-      .select('id, name, slug, city, location, description, image_url, master_plan_pdf_url, master_plan_image_url, is_featured, is_active, created_at')
-      .order('is_featured', { ascending: false });
-    if (onlyActive) q = q.eq('is_active', true);
-    const { data, error } = await q;
-    if (error) throw error;
-    return (data as Society[]) || [];
-  } catch {
-    return [];
-  }
+  return cachedClientFetch(`societies:${onlyActive ? 'active' : 'all'}`, async () => {
+    try {
+      let q = dbClient
+        .from('societies')
+        .select('id, name, slug, city, location, description, image_url, master_plan_pdf_url, master_plan_image_url, is_featured, is_active, created_at')
+        .order('is_featured', { ascending: false });
+      if (onlyActive) q = q.eq('is_active', true);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data as Society[]) || [];
+    } catch {
+      return [];
+    }
+  });
 }
 
-let inflightSettingsPromise: Promise<SiteSettings> | null = null;
-
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (inflightSettingsPromise) return inflightSettingsPromise;
-  inflightSettingsPromise = (async () => {
+  return cachedClientFetch('site_settings', async () => {
     try {
       const { data, error } = await dbClient
         .from('site_settings')
@@ -315,11 +369,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       return { ...DEFAULT_SITE_SETTINGS, ...(data as SiteSettings) };
     } catch {
       return DEFAULT_SITE_SETTINGS;
-    } finally {
-      inflightSettingsPromise = null;
     }
-  })();
-  return inflightSettingsPromise;
+  });
 }
 
 export async function getHomeInitialData(): Promise<{
@@ -330,22 +381,26 @@ export async function getHomeInitialData(): Promise<{
   weekPick: Property | null;
   settings: SiteSettings;
 }> {
-  const [banners, categories, latestRes, flashRes, weekRes, settings] = await Promise.all([
-    getHeroBanners(),
-    getCategories(true),
-    getProperties({ limit: 8 }),
-    getProperties({ is_flash_deal: true, limit: 4 }),
-    getProperties({ is_week_featured: true, limit: 1 }),
-    getSiteSettings(),
-  ]);
-  return {
-    banners,
-    categories,
-    latestProperties: latestRes.data,
-    flashDeals: flashRes.data,
-    weekPick: weekRes.data[0] || latestRes.data[0] || null,
-    settings,
-  };
+  return cachedClientFetch('home_bundle', async () => {
+    const [banners, categories, catalogRes, settings] = await Promise.all([
+      getHeroBanners(),
+      getCategories(true),
+      getProperties({ limit: 24 }),
+      getSiteSettings(),
+    ]);
+    const allProps = catalogRes.data;
+    const latestProperties = allProps.slice(0, 8);
+    const flashDeals = allProps.filter((p) => p.is_flash_deal).slice(0, 4);
+    const weekPick = allProps.find((p) => p.is_week_featured) || allProps[0] || null;
+    return {
+      banners,
+      categories,
+      latestProperties,
+      flashDeals,
+      weekPick,
+      settings,
+    };
+  });
 }
 
 /* =========================================================================

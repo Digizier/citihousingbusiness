@@ -69,10 +69,14 @@ export default function PropertyDetailClient({
         (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('slug') || '' : '');
       const [prop, sett] = await Promise.all([
         (await getPropertyBySlug(targetSlug)) || (await getPropertyById(targetSlug)),
-        getSiteSettings(),
+        initialSettings ? Promise.resolve(initialSettings) : getSiteSettings(),
       ]);
-      if (prop) setProperty(prop);
-      if (sett) setSettings(sett);
+      if (prop) {
+        setProperty((prev) => (JSON.stringify(prev) === JSON.stringify(prop) ? prev : prop));
+      }
+      if (sett) {
+        setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(sett) ? prev : sett));
+      }
       if (prop) {
         trackEvent('view', { id: prop.id, title: prop.title, slug: prop.slug, type: prop.type });
       }

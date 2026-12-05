@@ -1397,10 +1397,14 @@ export default function AdminPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!editingCat.name?.trim()) return;
-              await adminSaveCategory({ ...editingCat, slug: editingCat.slug || slugify(editingCat.name) });
-              setCatModalOpen(false);
-              showToast('Category saved');
-              await loadData(true);
+              try {
+                await adminSaveCategory({ ...editingCat, slug: editingCat.slug || slugify(editingCat.name) });
+                setCatModalOpen(false);
+                showToast('Category saved to live database');
+                await loadData(true);
+              } catch (err: any) {
+                showToast(err.message || 'Category save failed', 'error');
+              }
             }}
             className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4 text-xs"
           >
@@ -1425,9 +1429,11 @@ export default function AdminPage() {
                   if (!f) return;
                   setUploadingCatImg(true);
                   try {
-                    const url = await uploadWebpImageToBucket(f, 'property-images', { maxWidth: 800, maxHeight: 600, maxSizeKb: 95 });
+                    const url = await uploadWebpImageToBucket(f, 'property-images', { maxWidth: 800, maxHeight: 600, maxSizeKb: 65 });
                     setEditingCat((prev) => ({ ...prev, image_url: url }));
-                    showToast('Category WebP uploaded');
+                    showToast('Category WebP compressed & uploaded');
+                  } catch (err: any) {
+                    showToast(err.message || 'Category upload failed', 'error');
                   } finally {
                     setUploadingCatImg(false);
                   }
@@ -1473,10 +1479,14 @@ export default function AdminPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!editingBanner.image_url) return showToast('Please upload a banner image first', 'error');
-              await adminSaveBanner(editingBanner);
-              setBannerModalOpen(false);
-              showToast('Banner saved');
-              await loadData(true);
+              try {
+                await adminSaveBanner(editingBanner);
+                setBannerModalOpen(false);
+                showToast('Banner saved to live database');
+                await loadData(true);
+              } catch (err: any) {
+                showToast(err.message || 'Banner save failed', 'error');
+              }
             }}
             className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4 text-xs"
           >
@@ -1485,7 +1495,7 @@ export default function AdminPage() {
               <button type="button" onClick={() => setBannerModalOpen(false)}><X className="w-4 h-4 text-slate-400" /></button>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-300">
-              Recommended Dimensions: <strong className="text-brassGold-300">1440 × 540 px</strong> (centered composition, no text needed). Automatically compressed to WebP.
+              Recommended Dimensions: <strong className="text-brassGold-300">1280 × 480 px</strong> (centered composition, no text needed). Automatically compressed to lightweight WebP.
             </div>
             <label className="flex flex-col items-center justify-center p-5 rounded-xl border-2 border-dashed border-brassGold-500/40 bg-slate-950 cursor-pointer">
               <Upload className="w-5 h-5 text-brassGold-400 mb-1" />
@@ -1499,9 +1509,11 @@ export default function AdminPage() {
                   if (!f) return;
                   setUploadingBannerImg(true);
                   try {
-                    const url = await uploadWebpImageToBucket(f, 'property-images', { maxWidth: 1440, maxHeight: 600, maxSizeKb: 140 });
+                    const url = await uploadWebpImageToBucket(f, 'property-images', { maxWidth: 1280, maxHeight: 540, maxSizeKb: 85 });
                     setEditingBanner((prev) => ({ ...prev, image_url: url, mobile_image_url: url }));
-                    showToast('Banner WebP uploaded');
+                    showToast('Banner WebP compressed & uploaded');
+                  } catch (err: any) {
+                    showToast(err.message || 'Banner upload failed', 'error');
                   } finally {
                     setUploadingBannerImg(false);
                   }

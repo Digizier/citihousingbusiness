@@ -16,10 +16,10 @@ export async function compressImageToWebP(
   options: CompressionOptions = {}
 ): Promise<Blob> {
   const {
-    maxWidth = 1440,
-    maxHeight = 1080,
-    maxSizeKb = 180,
-    initialQuality = 0.82,
+    maxWidth = 1280,
+    maxHeight = 960,
+    maxSizeKb = 95,
+    initialQuality = 0.78,
   } = options;
 
   return new Promise((resolve, reject) => {

@@ -77,12 +77,28 @@ export default function HomeClient({
     if (!silent) setLoading(true);
     try {
       const fresh = await getHomeInitialData();
-      if (fresh.banners.length > 0) setBanners(fresh.banners);
-      if (fresh.categories.length > 0) setCategories(fresh.categories);
-      if (fresh.latestProperties.length > 0) setLatestProperties(fresh.latestProperties);
-      if (fresh.flashDeals.length > 0) setFlashDeals(fresh.flashDeals);
-      if (fresh.weekPick) setWeekPick(fresh.weekPick);
-      if (fresh.settings) setSettings(fresh.settings);
+      if (fresh.banners.length > 0) {
+        setBanners((prev) => (JSON.stringify(prev) === JSON.stringify(fresh.banners) ? prev : fresh.banners));
+      }
+      if (fresh.categories.length > 0) {
+        setCategories((prev) => (JSON.stringify(prev) === JSON.stringify(fresh.categories) ? prev : fresh.categories));
+      }
+      if (fresh.latestProperties.length > 0) {
+        setLatestProperties((prev) =>
+          JSON.stringify(prev) === JSON.stringify(fresh.latestProperties) ? prev : fresh.latestProperties
+        );
+      }
+      if (fresh.flashDeals.length > 0) {
+        setFlashDeals((prev) =>
+          JSON.stringify(prev) === JSON.stringify(fresh.flashDeals) ? prev : fresh.flashDeals
+        );
+      }
+      if (fresh.weekPick) {
+        setWeekPick((prev) => (JSON.stringify(prev) === JSON.stringify(fresh.weekPick) ? prev : fresh.weekPick));
+      }
+      if (fresh.settings) {
+        setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(fresh.settings) ? prev : fresh.settings));
+      }
     } finally {
       setLoading(false);
     }

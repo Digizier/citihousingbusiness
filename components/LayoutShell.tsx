@@ -8,7 +8,7 @@ import Footer from './Footer';
 import MobileBottomNav from './MobileBottomNav';
 import WhatsAppFloatingButton from './WhatsAppFloatingButton';
 import ScrollToTop from './ScrollToTop';
-import { getSiteSettings, DB_EVENTS } from '@/lib/db';
+import { getSiteSettings, DB_EVENTS, invalidateCatalogMemoryCache } from '@/lib/db';
 import { SiteSettings } from '@/lib/types';
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
@@ -25,16 +25,33 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     let mounted = true;
     const loadSettings = async () => {
       const s = await getSiteSettings();
-      if (mounted) setSettings(s);
+      if (mounted) {
+        setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(s) ? prev : s));
+      }
     };
     loadSettings();
 
     const handleSettingsUpdate = () => loadSettings();
     window.addEventListener(DB_EVENTS.SETTINGS_UPDATED, handleSettingsUpdate);
 
+    let channel: BroadcastChannel | null = null;
+    if ('BroadcastChannel' in window) {
+      try {
+        channel = new BroadcastChannel('pb_catalog_sync');
+        channel.onmessage = (e) => {
+          const evName = e.data?.eventName;
+          if (typeof evName === 'string') {
+            invalidateCatalogMemoryCache();
+            window.dispatchEvent(new Event(evName));
+          }
+        };
+      } catch {}
+    }
+
     return () => {
       mounted = false;
       window.removeEventListener(DB_EVENTS.SETTINGS_UPDATED, handleSettingsUpdate);
+      channel?.close();
     };
   }, []);
 

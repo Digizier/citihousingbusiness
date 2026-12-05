@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Building2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,7 +13,7 @@ interface ShimmerImageProps {
 }
 
 /**
- * Professional flash/shimmer loading image component with graceful fallback
+ * Hydration-safe image component: never traps SSR/cached images at opacity-0.
  */
 export default function ShimmerImage({
   src,
@@ -22,8 +22,21 @@ export default function ShimmerImage({
   wrapperClassName,
   priority = false,
 }: ShimmerImageProps) {
-  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(priority);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    } else if (priority) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src, priority]);
 
   if (!src || failed) {
     return (
@@ -44,10 +57,11 @@ export default function ShimmerImage({
       {!priority && !loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 shimmer-flash z-10 pointer-events-none"
+          className="absolute inset-0 shimmer-flash z-0 pointer-events-none"
         />
       )}
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
@@ -59,8 +73,7 @@ export default function ShimmerImage({
           setLoaded(true);
         }}
         className={cn(
-          'w-full h-full object-cover transition-opacity duration-200',
-          priority || loaded ? 'opacity-100' : 'opacity-0',
+          'relative z-10 w-full h-full object-cover opacity-100 transition-transform duration-500',
           className
         )}
       />

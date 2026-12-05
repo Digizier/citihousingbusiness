@@ -133,11 +133,12 @@ export default function PropertyListContent({
   }, []);
 
   useEffect(() => {
+    if (categories.length > 0 && subcategories.length > 0 && settings) return;
     Promise.all([getCategories(), getSubcategories(), getSiteSettings()]).then(
       ([cats, subs, sett]) => {
-        setCategories(cats);
-        setSubcategories(subs);
-        setSettings(sett);
+        if (cats.length > 0) setCategories((prev) => (JSON.stringify(prev) === JSON.stringify(cats) ? prev : cats));
+        if (subs.length > 0) setSubcategories((prev) => (JSON.stringify(prev) === JSON.stringify(subs) ? prev : subs));
+        if (sett) setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(sett) ? prev : sett));
       }
     );
   }, []);
@@ -183,7 +184,7 @@ export default function PropertyListContent({
         page: targetPage,
         limit: PAGE_SIZE,
       });
-      setProperties(res.data);
+      setProperties((prev) => (JSON.stringify(prev) === JSON.stringify(res.data) ? prev : res.data));
       setTotal(res.total);
       setTotalPages(res.totalPages);
     } finally {
@@ -206,13 +207,22 @@ export default function PropertyListContent({
       !budgetPreset &&
       !searchQuery &&
       flashOnly === defaultFlashOnly;
-    fetchList(page, isInitialDefaultState);
+    if (isInitialDefaultState) return;
+    fetchList(page, false);
   }, [urlHydrated, page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly, searchQuery]);
 
   useEffect(() => {
-    const sync = () => fetchList(page);
+    const sync = () => fetchList(page, true);
+    const syncCats = () => {
+      getCategories().then((cats) => setCategories(cats));
+      getSubcategories().then((subs) => setSubcategories(subs));
+    };
     window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
-    return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+    window.addEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+    return () => {
+      window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+      window.removeEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+    };
   }, [page]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HeroBanner } from '@/lib/types';
-import ShimmerImage from './ShimmerImage';
 
 const DEFAULT_BANNERS: HeroBanner[] = [
   { id: 'b-1', image_url: '/images/banner-gate-v2.webp', mobile_image_url: '/images/banner-gate-v2.webp', is_active: true, sort_order: 1 },
@@ -19,24 +18,34 @@ export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] })
     if (activeBanners.length <= 1) return;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % activeBanners.length);
-    }, 5000);
+    }, 5500);
     return () => clearInterval(timer);
   }, [activeBanners.length]);
 
   const safeIndex = current % activeBanners.length;
-  const banner = activeBanners[safeIndex];
 
   return (
     <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-stoneCream-200 bg-emeraldDeep-950 shadow-md">
-      {/* Responsive full-frame container — never crops/splits edges on mobile or desktop */}
+      {/* Stacked crossfade banner layers — slide 0 eager LCP, slides 1+ pre-decoded for zero flash */}
       <div className="relative w-full aspect-[16/7] sm:aspect-[16/6] max-h-[420px]">
-        <ShimmerImage
-          src={banner.image_url || banner.mobile_image_url}
-          alt={`Property Bank Citi Housing Faisalabad Showcase ${safeIndex + 1}`}
-          priority={true}
-          wrapperClassName="w-full h-full"
-          className="object-cover object-center"
-        />
+        {activeBanners.map((item, idx) => {
+          const isCurrent = idx === safeIndex;
+          const imgSrc = item.image_url || item.mobile_image_url;
+          return (
+            <img
+              key={item.id || imgSrc}
+              src={imgSrc}
+              alt={`Property Bank Citi Housing Faisalabad Showcase ${idx + 1}`}
+              loading="eager"
+              decoding="async"
+              fetchPriority={idx === 0 ? 'high' : 'low'}
+              draggable={false}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+            />
+          );
+        })}
       </div>
 
       {activeBanners.length > 1 && (
