@@ -1,62 +1,69 @@
 import type { Metadata } from 'next';
 import SeoGuideShell from '@/components/SeoGuideShell';
+import { getProperties } from '@/lib/db';
+import { RATES_LAST_CHECKED } from '@/lib/rates-data';
 
 export const metadata: Metadata = {
   title: 'Sports Arena Block Citi Housing Samundri Road Plot Price',
   description:
-    'Sports Arena Block Citi Housing Samundri Road Faisalabad 5 Marla, 7 Marla & 10 Marla plot prices, installment schedule & live plots by Property Bank (0302 8658450).',
+    'Sports Arena Block Citi Housing Samundri Road Faisalabad 5 Marla, 7 Marla, 10 Marla & 1 Kanal plot prices and 2-year installment guide by Property Bank (0302 8658450).',
   alternates: { canonical: '/samundri-road-sports-arena-block/' },
 };
 
-export default function SportsArenaBlockPage() {
+export default async function SportsArenaBlockPage() {
+  const initialRes = await getProperties({ block_name: 'Sports Arena', limit: 4 });
+
   return (
     <SeoGuideShell
+      initialListings={initialRes.data}
       config={{
-        h1: 'Sports Arena Block Citi Housing Samundri Road — 5, 7 & 10 Marla Plot Prices (2026)',
+        h1: 'Sports Arena Block Citi Housing Samundri Road — 5, 7 & 10 Marla & 1 Kanal Prices (2026)',
         breadcrumbName: 'Sports Arena Block',
         canonicalPath: '/samundri-road-sports-arena-block/',
-        lastUpdated: '3 Dec 2026',
+        lastUpdated: RATES_LAST_CHECKED,
         disambiguation:
-          'Sports Arena Block is part of Citi Housing Samundri Road (Phase 2, Chak 234/RB Approved). Confirm whether a plot is cash resale or installment plan before paying.',
+          'Sports Arena Block is part of Citi Housing Samundri Road (Chak 234/RB Approved) and is currently UNDER DEVELOPMENT with a 2-year installment timeline.',
         directAnswer:
-          'In Sports Arena Block Citi Housing Samundri Road, 5 Marla plots ask PKR 42.5–48 Lac, 7 Marla plots ask PKR 56.5–59 Lac, and 10 Marla plots ask PKR 73.5–85 Lac (checked 3 Dec 2026). Both lump-sum resale and structured installment plans have circulated in the market — verify current developer terms on WhatsApp 0302 8658450.',
+          `In Sports Arena Block Citi Housing Samundri Road (checked ${RATES_LAST_CHECKED}), 5 Marla plots ask PKR 42.5–52 Lac, 7 Marla ask PKR 56.5–64 Lac, 10 Marla ask PKR 73.5–92 Lac, and 1 Kanal options ask PKR 1.60–2.00 Crore depending on location and paid installments. Development is underway on a 2-year installment plan — verify exact paid challans on WhatsApp 0302 8658450.`,
         tables: [
           {
-            title: 'Sports Arena Block Plot Sizes & Reference Rates (3 Dec 2026)',
-            headers: ['Plot Size', 'Market Asking Range', 'Installment Plan Reference (Verify Live)', 'Current Note'],
+            title: `Sports Arena Block Sizes & Reference Rates (${RATES_LAST_CHECKED})`,
+            subtitle: 'Under-development sector — installment schedules & transfer balances must be verified on society ledger before token.',
+            headers: ['Plot Size', 'Location-Dependent Asking Range', 'Payment Timeline', 'Current Status'],
             rows: [
-              ['5 Marla Plot', 'PKR 42.5 – 48 Lac', 'Booking ~6L / Monthly ~75k (Total ~39L ref)', 'Confirm remaining installments & transfer fee'],
-              ['7 Marla Plot', 'PKR 56.5 – 59 Lac', 'Booking ~7L / Monthly ~1L (Total ~52L ref)', 'High demand mid-size family plot'],
-              ['10 Marla Plot', 'PKR 73.5 – 85 Lac', 'Booking ~10L / Monthly ~1.25L (Total ~63L ref)', 'Corner & main road options carry premium'],
+              ['5 Marla Plot', 'PKR 42.5 – 52 Lac', '2-Year Installment / Paid Transfer', 'Under Development'],
+              ['7 Marla Plot', 'PKR 56.5 – 64 Lac', '2-Year Installment / Paid Transfer', 'Under Development'],
+              ['10 Marla Plot', 'PKR 73.5 – 92 Lac', '2-Year Installment / Paid Transfer', 'Under Development'],
+              ['1 Kanal Plot', 'PKR 1.60 – 2.00 Cr', 'Confirm Society Schedule at Desk', 'Under Development'],
             ],
           },
         ],
         sections: [
           {
-            heading: 'Why Sports Arena Block Is a Top Pick for 2026 Investors',
+            heading: 'Why Sports Arena Block Attracts Installment Buyers on Samundri Road',
             body: [
-              'Sports Arena Block sits adjacent to Citi Housing Samundri Road’s dedicated cricket and sports complex area, drawing strong end-user interest for 5 Marla and 7 Marla plots.',
-              'Because both old installment files and cash-paid plots circulate under the Sports Arena label, buyers must confirm the exact total paid amount, remaining society installments, and surcharge status at the society office.',
+              'Unlike settled Samundri Road blocks (A–F, Glow Park, Executive) that trade strictly on lump-sum cash, Sports Arena Block offers buyers an active 2-year installment structure while earthwork and infrastructure progress around the sports complex.',
+              'Property Bank (Office 11 AA Commercial, Main Commercial Market — established 2017) checks official payment receipts, remaining quarterly/monthly installments, and transfer fee structure before any client pays token money.',
             ],
           },
         ],
         faqs: [
           {
-            q: 'What is the 5 Marla plot price in Sports Arena Block Samundri Road?',
-            a: 'Market asking prices typically sit between PKR 42.5 Lac and PKR 48 Lac depending on street location and paid installments. Call 0302 8658450 for exact plot-wise rates.',
+            q: 'Is Sports Arena Block ready for immediate house construction?',
+            a: 'No — Sports Arena Block is currently under development with a 2-year installment plan. For immediate possession on Samundri Road, look at Blocks A–F, Glow Park, or Executive Block.',
           },
           {
-            q: 'Are 7 Marla plots available in Sports Arena Block?',
-            a: 'Yes, 7 Marla is one of the signature sizes in Sports Arena Block with asking prices around PKR 56.5–59 Lac.',
+            q: 'Are 7 Marla and 1 Kanal options available in Sports Arena Block?',
+            a: 'Yes, Sports Arena includes 5 Marla, 7 Marla, 10 Marla, and 1 Kanal plot categories depending on inventory availability.',
           },
         ],
         mapLocation: 'Citi Housing Samundri Road Faisalabad',
         listingFilter: { block_name: 'Sports Arena' },
         relatedLinks: [
-          { label: 'Glow Park Block Guide', href: '/samundri-road-glow-park-block/' },
+          { label: 'Samundri Road Plots Hub', href: '/samundri-road-plots/' },
+          { label: 'Glow Park Block (Cash Possession)', href: '/samundri-road-glow-park-block/' },
           { label: 'Executive Block Samundri Rd', href: '/samundri-road-executive-block/' },
-          { label: 'B Block Extension Booking', href: '/b-block-extension-new-booking/' },
-          { label: 'How to Buy a Plot (7 Steps)', href: '/services/how-to-buy-plot-citi-housing/' },
+          { label: 'How to Buy Safely (7 Steps)', href: '/services/how-to-buy-plot-citi-housing/' },
         ],
       }}
     />

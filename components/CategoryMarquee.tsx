@@ -17,6 +17,9 @@ function getCategoryHref(slug: string): string {
   if (s.includes('rent')) {
     return '/houses-for-rent-citi-housing-faisalabad/';
   }
+  if (s.includes('flat') || s.includes('apart')) {
+    return `/properties/?category=${encodeURIComponent(slug)}`;
+  }
   return `/plots-for-sale-citi-housing-faisalabad/?category=${encodeURIComponent(slug)}`;
 }
 

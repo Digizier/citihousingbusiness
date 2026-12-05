@@ -1,33 +1,38 @@
 import type { Metadata } from 'next';
 import SeoGuideShell from '@/components/SeoGuideShell';
+import { getProperties } from '@/lib/db';
+import { RATES_LAST_CHECKED } from '@/lib/rates-data';
 
 export const metadata: Metadata = {
   title: 'Executive Block Citi Housing Samundri Road Plots & Rates',
   description:
-    'Executive Block & Block A Executive in Citi Housing Samundri Road Faisalabad: 5 Marla, 10 Marla & 1 Kanal plot prices, possession & verified listings.',
+    'Executive Block & A-Executive in Citi Housing Samundri Road Faisalabad: 5 Marla, 10 Marla & 1 Kanal cash possession plot prices & verified listings.',
   alternates: { canonical: '/samundri-road-executive-block/' },
 };
 
-export default function ExecutiveBlockPage() {
+export default async function ExecutiveBlockPage() {
+  const initialRes = await getProperties({ block_name: 'Executive', limit: 4 });
+
   return (
     <SeoGuideShell
+      initialListings={initialRes.data}
       config={{
         h1: 'Executive Block Citi Housing Samundri Road — Plots, Rates & Possession (2026)',
         breadcrumbName: 'Executive Block',
         canonicalPath: '/samundri-road-executive-block/',
-        lastUpdated: '3 Dec 2026',
+        lastUpdated: RATES_LAST_CHECKED,
         disambiguation:
-          'Executive Block / A-Executive sits in the prime front belt of Citi Housing Samundri Road (Chak 234/RB Approved).',
+          'Executive Block sits on the prime developed belt of Citi Housing Samundri Road (Chak 234/RB Approved) with immediate cash possession.',
         directAnswer:
-          'Executive Block on Samundri Road features developed wide-road streets with 5 Marla plots asking PKR 50–60 Lac, 10 Marla asking PKR 1.00–1.15 Cr, and 1 Kanal asking PKR 1.55–2.50 Cr (checked 3 Dec 2026). Most streets offer immediate possession for luxury villa construction.',
+          `Executive Block on Samundri Road features developed wide-road lanes with on-ground cash possession: 5 Marla plots ask PKR 55–85 Lac, 10 Marla ask PKR 95 Lac–1.25 Crore, and 1 Kanal plots ask PKR 2.00–3.00 Crore depending on frontage and corner status (checked ${RATES_LAST_CHECKED}).`,
         tables: [
           {
-            title: 'Executive Block Samundri Road Asking Prices (3 Dec 2026)',
-            headers: ['Size', 'Asking Range', 'Possession & Road Width'],
+            title: `Executive Block Samundri Road Asking Prices (${RATES_LAST_CHECKED})`,
+            headers: ['Size', 'Asking Range', 'Monthly Maintenance (Plot / Home)', 'Status'],
             rows: [
-              ['5 Marla Residential', 'PKR 50 – 60 Lac', 'Developed 40–50 ft roads'],
-              ['10 Marla Residential', 'PKR 1.00 – 1.15 Cr', 'Possession ready; high construction activity'],
-              ['1 Kanal Residential', 'PKR 1.55 – 2.50 Cr', 'Prime boulevard & park-facing options'],
+              ['5 Marla Residential', 'PKR 55 – 85 Lac', 'PKR 1,000 / PKR 2,000 mo', 'Cash • Immediate Possession'],
+              ['10 Marla Residential', 'PKR 95 Lac – 1.25 Cr', 'PKR 1,500 / PKR 3,000 mo', 'Cash • Immediate Possession'],
+              ['1 Kanal Residential', 'PKR 2.00 – 3.00 Cr', 'PKR 2,500 / PKR 5,000 mo', 'Cash • Prime Boulevard Lanes'],
             ],
           },
         ],
@@ -35,22 +40,21 @@ export default function ExecutiveBlockPage() {
           {
             heading: 'Living & Resale Value in Executive Block',
             body: [
-              'Executive Block commands the strongest per-marla resale value on Samundri Road because of its completed underground electrification, carpeted wide avenues, and easy exit onto Main Samundri Road.',
-              'Property Bank handles both vacant Executive Block plots and newly built 10 Marla and 1 Kanal designer houses.',
+              'Executive Block leads Samundri Road’s luxury segment thanks to finished underground electricity networks, wide boulevard approaches, and rapid villa construction near Main Commercial Market (where Property Bank is headquartered at Office 11 AA Commercial).',
             ],
           },
         ],
         faqs: [
           {
-            q: 'Is Executive Block ready for immediate house construction?',
-            a: 'Yes, Executive Block and Block A Executive are developed sectors on Samundri Road with active electricity infrastructure and ongoing residential construction.',
+            q: 'Is Executive Block possession ready for building right away?',
+            a: 'Yes — Executive Block offers immediate on-ground possession on full cash transfer.',
           },
         ],
         mapLocation: 'Citi Housing Samundri Road Faisalabad',
         listingFilter: { block_name: 'Executive' },
         relatedLinks: [
+          { label: 'Samundri Road Plots Hub', href: '/samundri-road-plots/' },
           { label: 'Glow Park Block Guide', href: '/samundri-road-glow-park-block/' },
-          { label: 'Sports Arena Block Guide', href: '/samundri-road-sports-arena-block/' },
           { label: 'Houses for Sale in Citi Housing', href: '/houses-for-sale-citi-housing-faisalabad/' },
           { label: 'Construction Cost Calculator', href: '/tools/construction-cost-calculator/' },
         ],

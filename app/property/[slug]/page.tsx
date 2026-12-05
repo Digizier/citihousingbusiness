@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { getAllPropertySlugsBuildSafe, getPropertyBySlug } from '@/lib/db';
+import { getAllPropertySlugsBuildSafe, getPropertyBySlug, getSiteSettings } from '@/lib/db';
+import { buildRealEstateListingJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo-schema';
 import PropertyDetailClient from '@/components/PropertyDetailClient';
 
 const SEED_SLUGS = [
@@ -16,7 +17,7 @@ const SEED_SLUGS = [
 ];
 
 export async function generateStaticParams() {
-  const dbSlugs = await getAllPropertySlugsBuildSafe(1400);
+  const dbSlugs = await getAllPropertySlugsBuildSafe(2500);
   const all = Array.from(new Set([...SEED_SLUGS, ...dbSlugs]));
   return all.map((slug) => ({ slug }));
 }
@@ -29,9 +30,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       description: 'View plot details, asking price, and allotment verification in Citi Housing Faisalabad.',
     };
   }
+  const rentNote = prop.purpose === 'rent' ? ' / month rental.' : ' asking demand.';
   return {
     title: prop.title,
-    description: `${prop.area_size} ${prop.area_unit} ${prop.type} in ${prop.location}. ${prop.description?.slice(0, 120)}`,
+    description: `${prop.area_size} ${prop.area_unit} ${prop.type} in ${prop.location}${rentNote} ${prop.description?.slice(0, 110)}`,
     alternates: { canonical: `/property/${prop.slug}/` },
     openGraph: {
       title: prop.title,
@@ -41,6 +43,44 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default function PropertySlugPage({ params }: { params: { slug: string } }) {
-  return <PropertyDetailClient slug={params.slug} />;
+export default async function PropertySlugPage({ params }: { params: { slug: string } }) {
+  const [prop, settings] = await Promise.all([
+    getPropertyBySlug(params.slug),
+    getSiteSettings(),
+  ]);
+
+  const listingJsonLd = prop ? buildRealEstateListingJsonLd(prop, settings) : null;
+  const breadcrumbJsonLd = prop
+    ? buildBreadcrumbJsonLd([
+        { name: 'Home', url: '/' },
+        { name: prop.purpose === 'rent' ? 'Houses for Rent' : 'Plots & Houses', url: prop.purpose === 'rent' ? '/houses-for-rent-citi-housing-faisalabad/' : '/plots-for-sale-citi-housing-faisalabad/' },
+        { name: prop.title, url: `/property/${prop.slug}/` },
+      ])
+    : null;
+
+  return (
+    <>
+      {listingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(listingJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+      <PropertyDetailClient
+        slug={params.slug}
+        initialProperty={prop}
+        initialSettings={settings}
+      />
+    </>
+  );
 }

@@ -48,9 +48,15 @@ export interface SeoGuideConfig {
   relatedLinks: { label: string; href: string }[];
 }
 
-export default function SeoGuideShell({ config }: { config: SeoGuideConfig }) {
-  const [listings, setListings] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function SeoGuideShell({
+  config,
+  initialListings,
+}: {
+  config: SeoGuideConfig;
+  initialListings?: Property[];
+}) {
+  const [listings, setListings] = useState<Property[]>(initialListings || []);
+  const [loading, setLoading] = useState(!initialListings);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +68,9 @@ export default function SeoGuideShell({ config }: { config: SeoGuideConfig }) {
       limit: 4,
     }).then((res) => {
       if (active) {
-        setListings(res.data);
+        if (res.data.length > 0 || !initialListings) {
+          setListings(res.data);
+        }
         setLoading(false);
       }
     });

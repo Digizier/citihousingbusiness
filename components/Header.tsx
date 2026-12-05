@@ -64,7 +64,7 @@ export default function Header({
               className="flex items-center gap-1 hover:text-white transition-colors"
             >
               <MapPin className="w-3.5 h-3.5 text-brassGold-400" />
-              <span>Samundri Rd Office</span>
+              <span>11 AA Commercial Office</span>
             </a>
             <a
               href={reviewHref}
@@ -166,6 +166,9 @@ export default function Header({
                   <Link href="/citi-housing-faisalabad-block-rates/" prefetch={false} className="block px-4 py-2.5 text-xs font-bold text-emeraldDeep-800 hover:bg-stoneCream-50">
                     All Block Rates Index (2026)
                   </Link>
+            <Link href="/samundri-road-plots/" prefetch={false} className="block px-4 py-2 text-xs font-bold hover:bg-stoneCream-50">
+                    Samundri Road Plots Hub (A–F, Glow, Sports, Exec)
+                  </Link>
                   <Link href="/phase-1-sargodha-road-plots-for-sale/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Phase 1 Sargodha Road (Blocks A–G)
                   </Link>
@@ -173,16 +176,16 @@ export default function Header({
                     Phase 2 Sargodha Road (Blocks AA–EE)
                   </Link>
                   <Link href="/samundri-road-glow-park-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
-                    Samundri Rd — Glow Park Block
+                    Samundri Rd — Glow Park (B Block Ext)
                   </Link>
                   <Link href="/samundri-road-sports-arena-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
-                    Samundri Rd — Sports Arena Block
+                    Samundri Rd — Sports Arena (2-Yr Plan)
                   </Link>
                   <Link href="/samundri-road-executive-block/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
                     Samundri Rd — Executive Block
                   </Link>
                   <Link href="/b-block-extension-new-booking/" prefetch={false} className="block px-4 py-2 text-xs font-semibold hover:bg-stoneCream-50">
-                    B Block Extension (1.5-Yr Booking)
+                    B Block Extension (Glow Park Guide)
                   </Link>
                 </div>
               )}
@@ -255,7 +258,7 @@ export default function Header({
               href={telHref}
               onClick={() => trackEvent('call', { id: 'header-mobile', title: 'Header Call Button' })}
               aria-label="Call Property Bank at 0302 8658450"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stoneCream-100 text-emeraldDeep-900 border border-stoneCream-200"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-stoneCream-100 text-emeraldDeep-900 border border-stoneCream-200"
             >
               <Phone className="w-4 h-4" />
             </a>
@@ -264,7 +267,7 @@ export default function Header({
               onClick={() => onMobileMenuToggle(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emeraldDeep-800 text-white"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-emeraldDeep-800 text-white"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

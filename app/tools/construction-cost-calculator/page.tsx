@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { Hammer } from 'lucide-react';
 import { formatPKRPrice } from '@/lib/utils';
 
@@ -22,24 +23,26 @@ export default function ConstructionCostCalculatorPage() {
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldDeep-50 text-emeraldDeep-800 text-xs font-bold">
           <Hammer className="w-3.5 h-3.5 text-brassGold-600" />
-          <span>2026 Faisalabad Construction Estimate</span>
+          <span>2026 Faisalabad Construction Budget Tool</span>
         </span>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
           House Construction Cost Calculator — Citi Housing Faisalabad
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Estimate covered square footage and material + labor costs for 5 Marla, 10 Marla, and 1 Kanal homes.
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Estimate approximate covered square footage and material plus labor budgets for 5 Marla, 7 Marla, 10 Marla, and 1 Kanal residences in Citi Housing Faisalabad. Illustrative contractor averages only — confirm live grey structure &amp; finishing material prices directly with your architect or builder before construction.
         </p>
       </div>
 
       <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold mb-1">Plot Size (Marla)</label>
+            <label htmlFor="const-marla" className="block text-xs font-bold mb-1">Plot Size (Marla)</label>
             <select
+              id="const-marla"
+              name="constMarla"
               value={marla}
               onChange={(e) => setMarla(Number(e.target.value))}
-              className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-sm font-bold"
+              className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-sm font-bold"
             >
               <option value={5}>5 Marla</option>
               <option value={7}>7 Marla</option>
@@ -48,18 +51,20 @@ export default function ConstructionCostCalculatorPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">Storeys</label>
+            <label htmlFor="const-storeys" className="block text-xs font-bold mb-1">Storeys</label>
             <select
+              id="const-storeys"
+              name="constStoreys"
               value={storeys}
               onChange={(e) => setStoreys(Number(e.target.value))}
-              className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-sm font-bold"
+              className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-sm font-bold"
             >
               <option value={1}>Single Storey</option>
               <option value={2}>Double Storey</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">Build Category</label>
+            <div className="block text-xs font-bold mb-1">Build Category (Illustrative Benchmark Rates)</div>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { k: 'grey', label: 'Grey Structure' },
@@ -70,7 +75,7 @@ export default function ConstructionCostCalculatorPage() {
                   key={opt.k}
                   type="button"
                   onClick={() => setQuality(opt.k as any)}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold border ${
+                  className={`min-h-[44px] py-2 px-2 rounded-xl text-xs font-bold border ${
                     quality === opt.k ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800' : 'bg-stoneCream-50 border-stoneCream-200'
                   }`}
                 >
@@ -82,11 +87,19 @@ export default function ConstructionCostCalculatorPage() {
         </div>
 
         <div className="bg-emeraldDeep-900 text-white rounded-2xl p-6 space-y-3">
-          <div className="text-xs font-bold text-brassGold-300 uppercase">Estimated Total Cost</div>
+          <div className="text-xs font-bold text-brassGold-300 uppercase">Estimated Total Construction Cost</div>
           <div className="text-3xl font-extrabold">PKR {formatPKRPrice(result.total)}</div>
           <div className="text-xs text-stoneCream-200/80 space-y-1">
-            <div>Approx. Covered Area: <strong>{result.coveredSqFt.toLocaleString()} Sq. Ft</strong></div>
-            <div>Est. Rate: <strong>PKR {result.rate.toLocaleString()} / Sq. Ft</strong></div>
+            <div>Approx. Covered Area (225 Sq. Ft/Marla std): <strong>{result.coveredSqFt.toLocaleString()} Sq. Ft</strong></div>
+            <div>Benchmark Rate Used: <strong>PKR {result.rate.toLocaleString()} / Sq. Ft</strong></div>
+          </div>
+          <p className="text-[11px] text-stoneCream-200/75 pt-1 leading-relaxed">
+            Note: Constructed homes carry double the vacant plot society service fee (PKR 2,000/mo 5M, PKR 3,000/mo 10M, PKR 5,000/mo 1K).
+          </p>
+          <div className="pt-2">
+            <Link href="/houses-for-sale-citi-housing-faisalabad/" prefetch={false} className="inline-block text-xs font-bold text-brassGold-300 hover:underline">
+              Or Compare Ready Houses for Sale →
+            </Link>
           </div>
         </div>
       </div>

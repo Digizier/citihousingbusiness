@@ -92,41 +92,52 @@ export default function RequirementForm({
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
+              id="req-name"
+              name="reqName"
+              aria-label="Your Full Name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your Full Name *"
-              className="w-full rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
+              className="w-full min-h-[44px] rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
             />
             <input
+              id="req-phone"
+              name="reqPhone"
+              aria-label="Phone or WhatsApp Number"
               type="tel"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Phone / WhatsApp (03xx...) *"
-              className="w-full rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
+              className="w-full min-h-[44px] rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
             />
             <select
+              id="req-type"
+              name="reqType"
               value={want}
               onChange={(e) => setWant(e.target.value)}
               aria-label="Property requirement type"
-              className="w-full rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-brassGold-400"
+              className="w-full min-h-[44px] rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-brassGold-400"
             >
               <option value="Plot">Plot (5M / 7M / 10M / 1K)</option>
               <option value="House">House / Villa</option>
               <option value="Investment">Investment / Plot File</option>
               <option value="Commercial">Commercial Plot / Shop</option>
-              <option value="Rental">House for Rent</option>
+              <option value="Rental">House or Apartment for Rent</option>
             </select>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <input
+              id="req-details"
+              name="reqDetails"
+              aria-label="Preferred block, size and budget"
               type="text"
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Preferred block, size & budget (e.g. 5 Marla Glow Park under 50 Lac)"
-              className="flex-1 rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
+              className="flex-1 min-h-[44px] rounded-xl bg-emeraldDeep-950/70 border border-emeraldDeep-700 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-stoneCream-200/50 focus:outline-none focus:ring-2 focus:ring-brassGold-400"
             />
             <button
               type="submit"

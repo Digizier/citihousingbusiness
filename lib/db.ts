@@ -136,7 +136,20 @@ export async function getProperties(filter: PropertyFilter = {}): Promise<{
       query = query.ilike('society_phase', `%${filter.society_phase}%`);
     }
     if (filter.block_name && filter.block_name !== 'All Blocks') {
-      query = query.or(`block_name.ilike.%${filter.block_name}%,location.ilike.%${filter.block_name}%`);
+      const safeBlock = filter.block_name.replace(/[%_,]/g, '').trim();
+      const shortLetter = safeBlock.replace(/\s+Block$/i, '').trim();
+      if (/^[A-G]{1,2}$/i.test(shortLetter)) {
+        // Exact block match so "A Block" NEVER falsely matches "Sports Arena Block"
+        query = query.or(
+          `block_name.eq.${safeBlock},block_name.ilike.${shortLetter} Block%,location.ilike.Block ${shortLetter}%,location.ilike.${shortLetter} Block%`
+        );
+      } else if (/glow park|b block ext/i.test(safeBlock)) {
+        query = query.or(
+          `block_name.ilike.%Glow Park%,block_name.ilike.%B Block Ext%,location.ilike.%Glow Park%,location.ilike.%B Block Ext%`
+        );
+      } else {
+        query = query.or(`block_name.ilike.%${safeBlock}%,location.ilike.%${safeBlock}%`);
+      }
     }
     if (filter.category_id) query = query.eq('category_id', filter.category_id);
     if (filter.subcategory_id) query = query.eq('subcategory_id', filter.subcategory_id);
@@ -307,6 +320,32 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     }
   })();
   return inflightSettingsPromise;
+}
+
+export async function getHomeInitialData(): Promise<{
+  banners: HeroBanner[];
+  categories: Category[];
+  latestProperties: Property[];
+  flashDeals: Property[];
+  weekPick: Property | null;
+  settings: SiteSettings;
+}> {
+  const [banners, categories, latestRes, flashRes, weekRes, settings] = await Promise.all([
+    getHeroBanners(),
+    getCategories(true),
+    getProperties({ limit: 8 }),
+    getProperties({ is_flash_deal: true, limit: 4 }),
+    getProperties({ is_week_featured: true, limit: 1 }),
+    getSiteSettings(),
+  ]);
+  return {
+    banners,
+    categories,
+    latestProperties: latestRes.data,
+    flashDeals: flashRes.data,
+    weekPick: weekRes.data[0] || latestRes.data[0] || null,
+    settings,
+  };
 }
 
 /* =========================================================================

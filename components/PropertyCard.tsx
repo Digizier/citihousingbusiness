@@ -65,7 +65,7 @@ export default function PropertyCard({
             <div className={cn('font-extrabold text-emeraldDeep-900', compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg')}>
               <span className="text-[10px] font-bold text-brassGold-600 mr-1">PKR</span>
               {formatPKRPrice(property.price)}
-              {property.purpose === 'rent' && <span className="text-[10px] font-medium text-slate-500">/mo</span>}
+              {property.purpose === 'rent' && <span className="text-[10px] font-medium text-slate-500"> / month</span>}
             </div>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stoneCream-100 text-emeraldDeep-800 whitespace-nowrap">
               {property.area_size} {property.area_unit}
@@ -107,13 +107,13 @@ export default function PropertyCard({
         </div>
       </div>
 
-      <div className={cn('border-t border-stoneCream-100 flex items-center gap-1.5', compact ? 'p-2 sm:p-3' : 'px-4 py-3')}>
+      <div className={cn('border-t border-stoneCream-100 flex items-center gap-2', compact ? 'p-2 sm:p-3' : 'px-4 py-3')}>
         <Link
           href={detailHref}
           prefetch={false}
-          className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-stoneCream-100 hover:bg-stoneCream-200 text-emeraldDeep-900 font-bold text-[11px] transition-colors min-h-[36px]"
+          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-stoneCream-100 hover:bg-stoneCream-200 text-emeraldDeep-900 font-bold text-xs transition-colors min-h-[44px]"
         >
-          <Maximize2 className="w-3 h-3" />
+          <Maximize2 className="w-3.5 h-3.5" />
           <span>Details</span>
         </Link>
         <a
@@ -128,7 +128,7 @@ export default function PropertyCard({
               type: property.type,
             })
           }
-          className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-[11px] transition-colors min-h-[36px]"
+          className="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-2.5 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-xs transition-colors min-h-[44px]"
         >
           <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
           <span>Confirm</span>

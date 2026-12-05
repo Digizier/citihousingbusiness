@@ -45,29 +45,33 @@ export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] })
             type="button"
             onClick={() => setCurrent((prev) => (prev - 1 + activeBanners.length) % activeBanners.length)}
             aria-label="Previous banner"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             type="button"
             onClick={() => setCurrent((prev) => (prev + 1) % activeBanners.length)}
             aria-label="Next banner"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-5 h-5" />
           </button>
-          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-emeraldDeep-950/60 backdrop-blur-sm px-2.5 py-1 rounded-full">
+          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-emeraldDeep-950/60 backdrop-blur-sm px-2 rounded-full">
             {activeBanners.map((b, idx) => (
               <button
                 key={b.id}
                 type="button"
                 aria-label={`View banner ${idx + 1}`}
                 onClick={() => setCurrent(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === safeIndex ? 'w-5 bg-brassGold-400' : 'w-1.5 bg-white/60'
-                }`}
-              />
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center -my-3"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    idx === safeIndex ? 'w-5 bg-brassGold-400' : 'w-2 bg-white/65'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </>

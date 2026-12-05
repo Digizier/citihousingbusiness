@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { BellRing, CheckCircle2 } from 'lucide-react';
 import { submitPropertyAlert } from '@/lib/db';
 
-export default function PropertyAlertBox() {
+export default function PropertyAlertBox({ purpose = 'buy' }: { purpose?: 'buy' | 'rent' }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [size, setSize] = useState('5 Marla');
@@ -26,6 +26,7 @@ export default function PropertyAlertBox() {
       await submitPropertyAlert({
         name: name.trim(),
         phone: phone.trim(),
+        preferred_purpose: purpose,
         preferred_size: size,
         preferred_block: block,
         max_budget: budget.trim(),
@@ -49,10 +50,12 @@ export default function PropertyAlertBox() {
         </div>
         <div>
           <h3 className="font-extrabold text-base sm:text-lg text-emeraldDeep-950">
-            New Property Alert Subscription
+            {purpose === 'rent' ? 'New Rental House & Apartment Alert' : 'New Property Alert Subscription'}
           </h3>
           <p className="text-xs text-slate-600">
-            Get notified first when a direct owner 5 Marla, 10 Marla, or 1 Kanal plot matches your target block &amp; budget.
+            {purpose === 'rent'
+              ? 'Get notified on WhatsApp when a 5 Marla, 10 Marla house or apartment becomes available for rent in your target block.'
+              : 'Get notified first when a direct owner 5 Marla, 10 Marla, or 1 Kanal plot matches your target block & budget.'}
           </p>
         </div>
       </div>
@@ -63,53 +66,69 @@ export default function PropertyAlertBox() {
           <span>Alert activated! Property Bank will message you on WhatsApp when matching inventory arrives.</span>
         </div>
       ) : (
-        <form onSubmit={handleSubscribe} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <form onSubmit={handleSubscribe} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input
+            id="alert-name"
+            name="alertName"
+            aria-label="Your Name"
             type="text"
             required
             placeholder="Your Name *"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-medium"
+            className="min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-medium"
           />
           <input
+            id="alert-phone"
+            name="alertPhone"
+            aria-label="WhatsApp Number"
             type="tel"
             required
             placeholder="WhatsApp No (03xx...) *"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-medium"
+            className="min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-medium"
           />
           <select
+            id="alert-size"
+            name="alertSize"
             value={size}
             onChange={(e) => setSize(e.target.value)}
-            aria-label="Preferred Plot Size"
-            className="rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-semibold"
+            aria-label="Preferred Plot or House Size"
+            className="min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-semibold"
           >
             <option value="5 Marla">5 Marla</option>
             <option value="7 Marla">7 Marla</option>
             <option value="10 Marla">10 Marla</option>
             <option value="1 Kanal">1 Kanal</option>
-            <option value="2 Kanal">2 Kanal</option>
-            <option value="4/5 Marla Commercial">Commercial Plot</option>
+            {purpose === 'rent' ? (
+              <option value="Apartment">2-Bed Apartment</option>
+            ) : (
+              <>
+                <option value="2 Kanal">2 Kanal</option>
+                <option value="4/5 Marla Commercial">Commercial Plot</option>
+              </>
+            )}
           </select>
           <select
+            id="alert-block"
+            name="alertBlock"
             value={block}
             onChange={(e) => setBlock(e.target.value)}
             aria-label="Preferred Block or Road"
-            className="rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-semibold"
+            className="min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2.5 text-xs font-semibold"
           >
             <option value="Samundri Road (Any Block)">Samundri Road (Any)</option>
-            <option value="Glow Park Block">Glow Park Block</option>
-            <option value="Sports Arena Block">Sports Arena Block</option>
+            <option value="Glow Park Block">Glow Park (B Block Ext)</option>
+            <option value="Sports Arena Block">Sports Arena (2-Yr Installment)</option>
             <option value="Executive Block">Executive Block</option>
-            <option value="Phase 1 Sargodha Road">Phase 1 Sargodha Rd</option>
-            <option value="Phase 2 Sargodha Road">Phase 2 Sargodha Rd (AA-EE)</option>
+            <option value="Phase 1 Sargodha Road">Phase 1 Sargodha Road</option>
+            <option value="Phase 2 Sargodha Road">Phase 2 Sargodha Road (AA–EE)</option>
           </select>
           <button
             type="submit"
             disabled={loading}
-            className="rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-xs py-2.5 px-4 transition-colors min-h-[42px]"
+            className="min-h-[44px] rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-bold text-xs py-2.5 px-4 transition-colors"
           >
             {loading ? 'Saving...' : 'Activate Alert'}
           </button>

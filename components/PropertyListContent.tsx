@@ -23,6 +23,15 @@ import PropertyCard from './PropertyCard';
 import PropertyCardSkeleton from './PropertyCardSkeleton';
 import PropertyAlertBox from './PropertyAlertBox';
 
+export interface CategorySeoContent {
+  heading: string;
+  paragraphs: string[];
+  tableTitle?: string;
+  tableHeaders?: string[];
+  tableRows?: string[][];
+  faqs?: { q: string; a: string }[];
+}
+
 interface PropertyListContentProps {
   title: string;
   subtitle: string;
@@ -31,6 +40,16 @@ interface PropertyListContentProps {
   defaultFlashOnly?: boolean;
   defaultPhase?: string;
   defaultBlock?: string;
+  initialResult?: {
+    data: Property[];
+    total: number;
+    page: number;
+    totalPages: number;
+  };
+  initialCategories?: Category[];
+  initialSubcategories?: Subcategory[];
+  initialSettings?: SiteSettings | null;
+  seoContent?: CategorySeoContent;
 }
 
 export default function PropertyListContent({
@@ -41,16 +60,21 @@ export default function PropertyListContent({
   defaultFlashOnly = false,
   defaultPhase = '',
   defaultBlock = '',
+  initialResult,
+  initialCategories,
+  initialSubcategories,
+  initialSettings = null,
+  seoContent,
 }: PropertyListContentProps) {
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
+  const [properties, setProperties] = useState<Property[]>(initialResult?.data || []);
+  const [total, setTotal] = useState(initialResult?.total || 0);
+  const [totalPages, setTotalPages] = useState(initialResult?.totalPages || 1);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialResult);
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [categories, setCategories] = useState<Category[]>(initialCategories || []);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>(initialSubcategories || []);
+  const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
 
   // Filter States
   const [purpose, setPurpose] = useState<string>(defaultPurpose);
@@ -68,6 +92,8 @@ export default function PropertyListContent({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Hydrate initial URL query params once on mount
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const sp = new URLSearchParams(window.location.search);
@@ -79,7 +105,11 @@ export default function PropertyListContent({
       const sParam = sp.get('size');
       const catParam = sp.get('category');
       const budParam = sp.get('budget');
-      if (qParam) setSearchQuery(qParam);
+      if (qParam) {
+        setSearchQuery(qParam);
+        // Searching globally from Hero Search clears strict category type if desired
+        if (!tParam) setType('');
+      }
       if (pParam) setPurpose(pParam);
       if (tParam) setType(tParam);
       if (phParam) setPhase(phParam);
@@ -87,13 +117,19 @@ export default function PropertyListContent({
       if (sParam) setAreaSize(sParam);
       if (budParam) setBudgetPreset(budParam);
       if (catParam) {
-        // Match category slug after categories load
-        getCategories().then((cats) => {
-          const found = cats.find((c) => c.slug === catParam || c.id === catParam);
-          if (found) setCategoryId(found.id);
-        });
+        setType('');
+        const matchLocal = categories.find((c) => c.slug === catParam || c.id === catParam);
+        if (matchLocal) {
+          setCategoryId(matchLocal.id);
+        } else {
+          getCategories().then((cats) => {
+            const found = cats.find((c) => c.slug === catParam || c.id === catParam);
+            if (found) setCategoryId(found.id);
+          });
+        }
       }
     }
+    setUrlHydrated(true);
   }, []);
 
   useEffect(() => {
@@ -108,6 +144,14 @@ export default function PropertyListContent({
 
   const priceBounds = useMemo(() => {
     switch (budgetPreset) {
+      case 'under-70k':
+        return { minPrice: 0, maxPrice: 70000 };
+      case '70k-120k':
+        return { minPrice: 70000, maxPrice: 120000 };
+      case '120k-200k':
+        return { minPrice: 120000, maxPrice: 200000 };
+      case 'above-200k':
+        return { minPrice: 200000, maxPrice: 0 };
       case 'under-50l':
         return { minPrice: 0, maxPrice: 5000000 };
       case '50l-1cr':
@@ -121,8 +165,8 @@ export default function PropertyListContent({
     }
   }, [budgetPreset]);
 
-  const fetchList = async (targetPage = page) => {
-    setLoading(true);
+  const fetchList = async (targetPage = page, silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await getProperties({
         purpose: purpose || undefined,
@@ -148,8 +192,22 @@ export default function PropertyListContent({
   };
 
   useEffect(() => {
-    fetchList(page);
-  }, [page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly]);
+    if (!urlHydrated) return;
+    const isInitialDefaultState =
+      Boolean(initialResult) &&
+      page === 1 &&
+      purpose === defaultPurpose &&
+      type === defaultType &&
+      phase === defaultPhase &&
+      block === defaultBlock &&
+      !categoryId &&
+      !subcategoryId &&
+      !areaSize &&
+      !budgetPreset &&
+      !searchQuery &&
+      flashOnly === defaultFlashOnly;
+    fetchList(page, isInitialDefaultState);
+  }, [urlHydrated, page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly, searchQuery]);
 
   useEffect(() => {
     const sync = () => fetchList(page);
@@ -199,9 +257,10 @@ export default function PropertyListContent({
               type="button"
               onClick={() => {
                 setPurpose(opt.val);
+                setBudgetPreset('');
                 setPage(1);
               }}
-              className={`py-2 rounded-xl text-xs font-bold border transition-colors ${
+              className={`min-h-[44px] py-2 rounded-xl text-xs font-bold border transition-colors ${
                 purpose === opt.val
                   ? 'bg-emeraldDeep-800 text-white border-emeraldDeep-800'
                   : 'bg-stoneCream-50 text-emeraldDeep-900 border-stoneCream-200 hover:border-brassGold-400'
@@ -319,16 +378,18 @@ export default function PropertyListContent({
 
       {/* Road / Phase */}
       <div>
-        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+        <label htmlFor="filter-phase" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
           Road / Phase
         </label>
         <select
+          id="filter-phase"
+          name="filterPhase"
           value={phase}
           onChange={(e) => {
             setPhase(e.target.value);
             setPage(1);
           }}
-          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+          className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
         >
           <option value="">All Phases &amp; Roads</option>
           {CITI_PHASES.map((ph) => (
@@ -341,16 +402,18 @@ export default function PropertyListContent({
 
       {/* Block */}
       <div>
-        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+        <label htmlFor="filter-block" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
           Block
         </label>
         <select
+          id="filter-block"
+          name="filterBlock"
           value={block}
           onChange={(e) => {
             setBlock(e.target.value);
             setPage(1);
           }}
-          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+          className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
         >
           <option value="">All Blocks</option>
           {CITI_BLOCKS.map((b) => (
@@ -363,22 +426,35 @@ export default function PropertyListContent({
 
       {/* Budget */}
       <div>
-        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-          Budget Range
+        <label htmlFor="filter-budget" className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+          {purpose === 'rent' ? 'Monthly Rent Range' : 'Budget Range'}
         </label>
         <select
+          id="filter-budget"
+          name="filterBudget"
           value={budgetPreset}
           onChange={(e) => {
             setBudgetPreset(e.target.value);
             setPage(1);
           }}
-          className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
+          className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3 py-2 text-xs font-semibold text-emeraldDeep-950"
         >
-          <option value="">Any Budget</option>
-          <option value="under-50l">Under PKR 50 Lac</option>
-          <option value="50l-1cr">PKR 50 Lac – 1 Crore</option>
-          <option value="1cr-3cr">PKR 1 Crore – 3 Crore</option>
-          <option value="above-3cr">Above PKR 3 Crore</option>
+          <option value="">{purpose === 'rent' ? 'Any Monthly Rent' : 'Any Budget'}</option>
+          {purpose === 'rent' ? (
+            <>
+              <option value="under-70k">Under PKR 70,000 / month</option>
+              <option value="70k-120k">PKR 70,000 – 1.20 Lac / month</option>
+              <option value="120k-200k">PKR 1.20 – 2.00 Lac / month</option>
+              <option value="above-200k">Above PKR 2.00 Lac / month</option>
+            </>
+          ) : (
+            <>
+              <option value="under-50l">Under PKR 50 Lac</option>
+              <option value="50l-1cr">PKR 50 Lac – 1 Crore</option>
+              <option value="1cr-3cr">PKR 1 Crore – 3 Crore</option>
+              <option value="above-3cr">Above PKR 3 Crore</option>
+            </>
+          )}
         </select>
       </div>
 
@@ -404,8 +480,8 @@ export default function PropertyListContent({
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">{subtitle}</p>
           </div>
-          <div className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emeraldDeep-50 text-emeraldDeep-800 border border-emeraldDeep-100 self-start">
-            {total} Verified Listing{total === 1 ? '' : 's'} Found
+          <div className="text-xs font-extrabold px-3 py-2 rounded-xl bg-emeraldDeep-50 text-emeraldDeep-800 border border-emeraldDeep-100 self-start">
+            {`${total} Verified Listing${total === 1 ? '' : 's'} Found`}
           </div>
         </div>
 
@@ -413,11 +489,14 @@ export default function PropertyListContent({
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
+              id="catalog-search-input"
+              name="searchQuery"
+              aria-label="Search listings by block, size, or keyword"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Hinglish or English: e.g. 5 marla plot, makaan, Glow Park, file, dukan..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stoneCream-50 border border-stoneCream-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brassGold-500"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl bg-stoneCream-50 border border-stoneCream-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brassGold-500"
             />
           </div>
           <div className="flex gap-2">
@@ -460,14 +539,18 @@ export default function PropertyListContent({
             </div>
           ) : properties.length === 0 ? (
             <div className="bg-white border border-stoneCream-200 rounded-3xl p-8 text-center space-y-3">
-              <h3 className="font-bold text-lg text-emeraldDeep-950">No exact match in current filter</h3>
+              <h3 className="font-bold text-lg text-emeraldDeep-950">
+                {purpose === 'rent' ? 'No rental houses or apartments match your filter yet' : 'No exact match in current filter'}
+              </h3>
               <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                Try resetting filters or contact Property Bank directly on WhatsApp 0302 8658450 for off-market plots &amp; houses.
+                {purpose === 'rent'
+                  ? 'Try resetting filters or message Property Bank on WhatsApp 0302 8658450 for 5 Marla, 10 Marla house & apartment rental options.'
+                  : 'Try resetting filters or contact Property Bank directly on WhatsApp 0302 8658450 for off-market plots & houses.'}
               </p>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-5 py-2.5 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold"
               >
                 Show All Properties
               </button>
@@ -509,7 +592,7 @@ export default function PropertyListContent({
                     setPage(num);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`w-9 h-9 rounded-xl text-xs font-extrabold transition-colors ${
+                  className={`min-w-[44px] min-h-[44px] px-3 rounded-xl text-xs font-extrabold transition-colors ${
                     page === num
                       ? 'bg-emeraldDeep-800 text-white shadow'
                       : 'bg-white border border-stoneCream-200 text-emeraldDeep-900 hover:bg-stoneCream-100'
@@ -534,7 +617,60 @@ export default function PropertyListContent({
             </div>
           )}
 
-          <PropertyAlertBox />
+          <PropertyAlertBox purpose={purpose === 'rent' ? 'rent' : 'buy'} />
+
+          {seoContent && (
+            <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm">
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-emeraldDeep-950">
+                {seoContent.heading}
+              </h2>
+              <div className="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {seoContent.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+              {seoContent.tableTitle && seoContent.tableHeaders && seoContent.tableRows && (
+                <div className="space-y-2 pt-2">
+                  <h3 className="font-extrabold text-sm text-emeraldDeep-950">{seoContent.tableTitle}</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-emeraldDeep-900 text-white">
+                          {seoContent.tableHeaders.map((h) => (
+                            <th key={h} className="p-2.5 whitespace-nowrap">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stoneCream-200">
+                        {seoContent.tableRows.map((row, idx) => (
+                          <tr key={idx} className={idx % 2 === 1 ? 'bg-stoneCream-50' : ''}>
+                            {row.map((cell, ci) => (
+                              <td key={ci} className={ci === 0 ? 'p-2.5 font-bold text-emeraldDeep-950' : 'p-2.5 text-slate-700'}>
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              {seoContent.faqs && seoContent.faqs.length > 0 && (
+                <div className="space-y-2.5 pt-2">
+                  <h3 className="font-extrabold text-sm text-emeraldDeep-950">Common Buyer Questions</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {seoContent.faqs.map((f) => (
+                      <div key={f.q} className="p-3.5 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
+                        <h4 className="font-bold text-xs sm:text-sm text-emeraldDeep-950">{f.q}</h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">{f.a}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </div>
 

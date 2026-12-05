@@ -31,7 +31,7 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
         <Link
           href="/"
           prefetch={false}
-          className={`flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[48px] py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
             pathname === '/' ? 'text-emeraldDeep-800' : 'text-slate-600'
           }`}
         >
@@ -42,7 +42,7 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
         <Link
           href="/plots-for-sale-citi-housing-faisalabad/"
           prefetch={false}
-          className={`flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[48px] py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
             pathname?.includes('plots') || pathname?.includes('houses')
               ? 'text-emeraldDeep-800'
               : 'text-slate-600'
@@ -56,9 +56,9 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
           href="/citi-housing-faisalabad-block-rates/"
           prefetch={false}
           aria-label="2026 Citi Housing Block Rates"
-          className="flex flex-col items-center -mt-5"
+          className="flex flex-col items-center -mt-5 min-w-[48px]"
         >
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emeraldDeep-800 to-emeraldDeep-600 text-brassGold-200 flex items-center justify-center shadow-lg ring-4 ring-white/90">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emeraldDeep-800 to-emeraldDeep-600 text-brassGold-200 flex items-center justify-center shadow-lg ring-4 ring-white/90">
             <TrendingUp className="w-5 h-5 stroke-[2.2]" />
           </div>
           <span className="text-[10px] font-extrabold text-emeraldDeep-900 mt-0.5">Rates</span>
@@ -67,7 +67,7 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
         <Link
           href="/tools/investment-calculator/"
           prefetch={false}
-          className={`flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex flex-col items-center justify-center min-h-[44px] min-w-[48px] py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
             pathname?.startsWith('/tools') ? 'text-emeraldDeep-800' : 'text-slate-600'
           }`}
         >
@@ -80,7 +80,7 @@ export default function MobileBottomNav({ settings, hidden = false }: MobileBott
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent('whatsapp', { id: 'mobile-nav', title: 'Mobile Bottom Nav WhatsApp' })}
-          className="flex flex-col items-center py-1 px-2 rounded-xl text-[10px] font-bold text-emerald-700"
+          className="flex flex-col items-center justify-center min-h-[44px] min-w-[48px] py-1 px-2 rounded-xl text-[10px] font-bold text-emerald-700"
         >
           <MessageCircle className="w-5 h-5 mb-0.5 text-[#25D366]" />
           <span>WhatsApp</span>

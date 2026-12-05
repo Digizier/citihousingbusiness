@@ -8,7 +8,7 @@ import Footer from './Footer';
 import MobileBottomNav from './MobileBottomNav';
 import WhatsAppFloatingButton from './WhatsAppFloatingButton';
 import ScrollToTop from './ScrollToTop';
-import { getSiteSettings, subscribeToLiveCatalogUpdates, DB_EVENTS } from '@/lib/db';
+import { getSiteSettings, DB_EVENTS } from '@/lib/db';
 import { SiteSettings } from '@/lib/types';
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
@@ -32,13 +32,9 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     const handleSettingsUpdate = () => loadSettings();
     window.addEventListener(DB_EVENTS.SETTINGS_UPDATED, handleSettingsUpdate);
 
-    // Real-time live cross-account sync across all public pages
-    const unsubscribe = subscribeToLiveCatalogUpdates(() => {});
-
     return () => {
       mounted = false;
       window.removeEventListener(DB_EVENTS.SETTINGS_UPDATED, handleSettingsUpdate);
-      unsubscribe();
     };
   }, []);
 
@@ -72,7 +68,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
         mobileMenuOpen={mobileMenuOpen}
         onMobileMenuToggle={setMobileMenuOpen}
       />
-      <main className="flex-1 pb-24 md:pb-0 overflow-x-hidden w-full max-w-full">
+      <main className="flex-1 pb-24 md:pb-16 overflow-x-hidden w-full max-w-full">
         {children}
       </main>
       <Footer settings={settings} />

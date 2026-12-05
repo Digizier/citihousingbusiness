@@ -41,16 +41,17 @@ export default function ShimmerImage({
 
   return (
     <div className={cn('relative overflow-hidden bg-stoneCream-200', wrapperClassName)}>
-      {!loaded && (
+      {!priority && !loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 shimmer-flash z-10"
+          className="absolute inset-0 shimmer-flash z-10 pointer-events-none"
         />
       )}
       <img
         src={src}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
         onLoad={() => setLoaded(true)}
         onError={() => {
@@ -58,8 +59,8 @@ export default function ShimmerImage({
           setLoaded(true);
         }}
         className={cn(
-          'w-full h-full object-cover transition-opacity duration-300',
-          loaded ? 'opacity-100' : 'opacity-0',
+          'w-full h-full object-cover transition-opacity duration-200',
+          priority || loaded ? 'opacity-100' : 'opacity-0',
           className
         )}
       />

@@ -30,10 +30,18 @@ import SharePropertyButton from './SharePropertyButton';
 import PropertyA4Flyer from './PropertyA4Flyer';
 import PropertyA4GalleryPage from './PropertyA4GalleryPage';
 
-export default function PropertyDetailClient({ slug }: { slug: string }) {
-  const [property, setProperty] = useState<Property | null>(null);
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function PropertyDetailClient({
+  slug,
+  initialProperty = null,
+  initialSettings = null,
+}: {
+  slug: string;
+  initialProperty?: Property | null;
+  initialSettings?: SiteSettings | null;
+}) {
+  const [property, setProperty] = useState<Property | null>(initialProperty);
+  const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
+  const [loading, setLoading] = useState(!initialProperty);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   // Inquiry & Token Booking Proof Form
@@ -53,8 +61,8 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
   const galleryRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [exportingFlyer, setExportingFlyer] = useState(false);
 
-  const loadProperty = async () => {
-    setLoading(true);
+  const loadProperty = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const targetSlug =
         slug ||
@@ -63,8 +71,8 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
         (await getPropertyBySlug(targetSlug)) || (await getPropertyById(targetSlug)),
         getSiteSettings(),
       ]);
-      setProperty(prop);
-      setSettings(sett);
+      if (prop) setProperty(prop);
+      if (sett) setSettings(sett);
       if (prop) {
         trackEvent('view', { id: prop.id, title: prop.title, slug: prop.slug, type: prop.type });
       }
@@ -74,9 +82,10 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
   };
 
   useEffect(() => {
-    loadProperty();
-    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, loadProperty);
-    return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, loadProperty);
+    loadProperty(Boolean(initialProperty));
+    const onUpdated = () => loadProperty(true);
+    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, onUpdated);
+    return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, onUpdated);
   }, [slug]);
 
   const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,6 +250,11 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
               priority={true}
               wrapperClassName="aspect-[16/10] w-full"
             />
+            <div className="px-4 py-2 bg-stoneCream-50 border-t border-stoneCream-200 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Illustrative sector visual ({property.possession_status || property.society_phase}). Request unedited live street video via WhatsApp 0302 8658450.
+              </span>
+            </div>
             {allImages.length > 1 && (
               <div className="p-3 flex gap-2 overflow-x-auto no-scrollbar bg-stoneCream-50 border-t border-stoneCream-200">
                 {allImages.map((img, idx) => (
@@ -287,9 +301,12 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               <div className="p-3 rounded-2xl bg-stoneCream-50 border border-stoneCream-200">
-                <div className="text-[10px] font-bold uppercase text-slate-500">Asking Price</div>
+                <div className="text-[10px] font-bold uppercase text-slate-500">
+                  {property.purpose === 'rent' ? 'Monthly Rent' : 'Asking Price'}
+                </div>
                 <div className="text-base sm:text-lg font-extrabold text-emeraldDeep-900">
                   PKR {formatPKRPrice(property.price)}
+                  {property.purpose === 'rent' && <span className="text-xs font-bold text-slate-600"> / month</span>}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-stoneCream-50 border border-stoneCream-200">
@@ -337,7 +354,9 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
                 {property.description}
               </p>
               <p className="text-[11px] font-semibold text-brassGold-700 bg-brassGold-50 border border-brassGold-200 rounded-xl p-3">
-                Asking price only — confirm live market rate, society transfer fee, and allotment ledger at Citi Housing office with Property Bank (0302 8658450) before token payment.
+                {property.purpose === 'rent'
+                  ? 'Asking rent only — confirm live monthly rent, security advance, utility service charges, and lease terms on WhatsApp 0302 8658450 before token.'
+                  : 'Asking price only — confirm live market rate, society transfer fee, and allotment ledger at Office 11 AA Commercial (Main Commercial Market) with Property Bank (0302 8658450) before token payment.'}
               </p>
             </div>
 
@@ -415,22 +434,31 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
             ) : (
               <form onSubmit={handleInquirySubmit} className="space-y-3">
                 <input
+                  id="inq-name"
+                  name="inqName"
+                  aria-label="Full Name"
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full Name *"
-                  className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-xs font-medium"
+                  className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-xs font-medium"
                 />
                 <input
+                  id="inq-phone"
+                  name="inqPhone"
+                  aria-label="Phone or WhatsApp Number"
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Phone / WhatsApp Number *"
-                  className="w-full rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-xs font-medium"
+                  className="w-full min-h-[44px] rounded-xl bg-stoneCream-50 border border-stoneCream-200 px-3.5 py-2.5 text-xs font-medium"
                 />
                 <textarea
+                  id="inq-message"
+                  name="inqMessage"
+                  aria-label="Inquiry message"
                   rows={3}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -445,10 +473,12 @@ export default function PropertyDetailClient({ slug }: { slug: string }) {
                     <span>Optional Token / Advance Payment Proof</span>
                   </div>
                   <select
+                    id="inq-payment-method"
+                    name="inqPaymentMethod"
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
                     aria-label="Payment Method"
-                    className="w-full rounded-lg bg-white border border-stoneCream-200 px-2.5 py-2 text-xs font-semibold"
+                    className="w-full min-h-[44px] rounded-lg bg-white border border-stoneCream-200 px-2.5 py-2 text-xs font-semibold"
                   >
                     <option value="Cash / Office">Inquire First (No Payment Yet)</option>
                     <option value="Bank Transfer">Bank Transfer ({settings?.bank_name || 'Bank'})</option>

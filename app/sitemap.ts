@@ -12,6 +12,7 @@ const STATIC_ROUTES = [
   '/citi-housing-faisalabad-block-rates/',
   '/phase-1-sargodha-road-plots-for-sale/',
   '/phase-2-sargodha-road-file-rates/',
+  '/samundri-road-plots/',
   '/samundri-road-glow-park-block/',
   '/samundri-road-sports-arena-block/',
   '/samundri-road-executive-block/',
