@@ -397,6 +397,10 @@ export default function AdminPage() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="relative">
               <input
+                id="admin-pin-input"
+                name="adminPin"
+                aria-label="Master Security Password"
+                autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 value={passwordInput}
                 onChange={(e) => {

@@ -27,14 +27,14 @@ export const metadata: Metadata = {
     title: 'Property Bank Real Estate — Citi Housing Samundri Road, Faisalabad',
     description:
       'Independent Property Consultancy – Specializing in Citi Housing Samundri Road & Sargodha Road Faisalabad. Live plot listings, file verification & dated rates.',
-    images: [{ url: '/images/banner-1.webp', width: 1440, height: 540, alt: 'Property Bank Real Estate Citi Housing Faisalabad' }],
+    images: [{ url: '/images/banner-gate-v2.webp', width: 1440, height: 540, alt: 'Property Bank Real Estate Citi Housing Faisalabad' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Property Bank Real Estate — Citi Housing Faisalabad',
     description:
       'Independent Property Consultancy – Specializing in Citi Housing Samundri Road, Faisalabad. Call or WhatsApp 0302 8658450.',
-    images: ['/images/banner-1.webp'],
+    images: ['/images/banner-gate-v2.webp'],
   },
   robots: {
     index: true,
@@ -49,14 +49,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        />
-      </head>
       <body className="font-sans bg-stoneCream-50 text-emeraldDeep-950 antialiased selection:bg-brassGold-200 selection:text-emeraldDeep-950">
         <script
           type="application/ld+json"

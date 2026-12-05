@@ -13,7 +13,7 @@ export function buildRealEstateAgentJsonLd() {
     },
     url: BUSINESS_IDENTITY.siteUrl,
     logo: `${BUSINESS_IDENTITY.siteUrl}/logo.png`,
-    image: `${BUSINESS_IDENTITY.siteUrl}/images/banner-1.webp`,
+    image: `${BUSINESS_IDENTITY.siteUrl}/images/banner-gate-v2.webp`,
     telephone: BUSINESS_IDENTITY.phoneTel,
     email: BUSINESS_IDENTITY.email,
     address: {

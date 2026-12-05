@@ -1,17 +1,20 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-/images/*
+/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /maps/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /logo.webp
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /favicon.png
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /*
   X-Content-Type-Options: nosniff

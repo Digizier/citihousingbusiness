@@ -6,9 +6,9 @@ import { HeroBanner } from '@/lib/types';
 import ShimmerImage from './ShimmerImage';
 
 const DEFAULT_BANNERS: HeroBanner[] = [
-  { id: 'b-1', image_url: '/images/banner-1.webp', mobile_image_url: '/images/banner-1.webp', is_active: true, sort_order: 1 },
-  { id: 'b-2', image_url: '/images/banner-2.webp', mobile_image_url: '/images/banner-2.webp', is_active: true, sort_order: 2 },
-  { id: 'b-3', image_url: '/images/banner-3.webp', mobile_image_url: '/images/banner-3.webp', is_active: true, sort_order: 3 },
+  { id: 'b-1', image_url: '/images/banner-gate-v2.webp', mobile_image_url: '/images/banner-gate-v2.webp', is_active: true, sort_order: 1 },
+  { id: 'b-2', image_url: '/images/banner-boulevard-v2.webp', mobile_image_url: '/images/banner-boulevard-v2.webp', is_active: true, sort_order: 2 },
+  { id: 'b-3', image_url: '/images/banner-colonnade-v2.webp', mobile_image_url: '/images/banner-colonnade-v2.webp', is_active: true, sort_order: 3 },
 ];
 
 export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] }) {
@@ -45,30 +45,34 @@ export default function HeroBannerSlider({ banners }: { banners: HeroBanner[] })
             type="button"
             onClick={() => setCurrent((prev) => (prev - 1 + activeBanners.length) % activeBanners.length)}
             aria-label="Previous banner"
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
+            className="absolute left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center group"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 group-hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow transition-transform group-hover:scale-105">
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setCurrent((prev) => (prev + 1) % activeBanners.length)}
             aria-label="Next banner"
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow"
+            className="absolute right-1.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center group"
           >
-            <ChevronRight className="w-5 h-5" />
+            <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 group-hover:bg-white text-emeraldDeep-950 flex items-center justify-center shadow transition-transform group-hover:scale-105">
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+            </span>
           </button>
-          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-emeraldDeep-950/60 backdrop-blur-sm px-2 rounded-full">
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 bg-emeraldDeep-950/55 backdrop-blur-sm px-2 py-0.5 rounded-full">
             {activeBanners.map((b, idx) => (
               <button
                 key={b.id}
                 type="button"
                 aria-label={`View banner ${idx + 1}`}
                 onClick={() => setCurrent(idx)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center -my-3"
+                className="min-w-[32px] min-h-[32px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center -my-2"
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all ${
-                    idx === safeIndex ? 'w-5 bg-brassGold-400' : 'w-2 bg-white/65'
+                    idx === safeIndex ? 'w-5 bg-brassGold-400' : 'w-1.5 bg-white/65'
                   }`}
                 />
               </button>

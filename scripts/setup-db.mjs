@@ -1055,12 +1055,12 @@ async function setup() {
     ) VALUES (
       'default',
       'Property Bank Real Estate',
-      'Independent Property Consultancy – Specializing in Citi Housing Samundri Road, Faisalabad.',
+      'Independent Property Consultancy — Since 2017. Specializing in Citi Housing Samundri Road, Faisalabad.',
       '03028658450',
       '923028658450',
       'asifsadiq123@gmail.com',
-      'Citi Housing, Samundri Rd, Faisalabad, 38000, Pakistan',
-      'Mon-Sun 10:00 AM - 8:00 PM',
+      'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Faisalabad, 38000, Pakistan',
+      'Mon–Sat: 11:00 AM – 7:00 PM (Sun & 25 Dec Closed) • 24/7 WhatsApp Service',
       'https://www.google.com/maps/search/?api=1&query=Property+Bank+Real+Estate+Citi+Housing+Samundri+Road+Faisalabad',
       'https://www.google.com/search?q=Property+Bank+Real+Estate+Faisalabad',
       'https://www.facebook.com/share/1ENorMXvuw/',
@@ -1121,9 +1121,9 @@ async function setup() {
 
   // Seed 3 clean image-only banners
   const banners = [
-    { id: 'banner-1', image_url: '/images/banner-1.webp', mobile_image_url: '/images/banner-1.webp', sort: 1 },
-    { id: 'banner-2', image_url: '/images/banner-2.webp', mobile_image_url: '/images/banner-2.webp', sort: 2 },
-    { id: 'banner-3', image_url: '/images/banner-3.webp', mobile_image_url: '/images/banner-3.webp', sort: 3 },
+    { id: 'banner-1', image_url: '/images/banner-gate-v2.webp', mobile_image_url: '/images/banner-gate-v2.webp', sort: 1 },
+    { id: 'banner-2', image_url: '/images/banner-boulevard-v2.webp', mobile_image_url: '/images/banner-boulevard-v2.webp', sort: 2 },
+    { id: 'banner-3', image_url: '/images/banner-colonnade-v2.webp', mobile_image_url: '/images/banner-colonnade-v2.webp', sort: 3 },
   ];
   for (const b of banners) {
     await client.query(
@@ -1145,8 +1145,8 @@ async function setup() {
       'Faisalabad',
       'Samundri Road, Faisalabad',
       'Covers Blocks A, B, B Block Extension, C, D, E, Glow Park Block, Sports Arena Block, and Executive Block. Chak 234/RB listed Approved on FDA private schemes registry (2,157 plots).',
-      '/images/cat-plots.webp',
-      '/images/cat-plots.webp',
+      '/images/real-gate.webp',
+      '/images/real-gate.webp',
       true,
       true
     ),
@@ -1155,10 +1155,10 @@ async function setup() {
       'Citi Housing Phase 1 (Sargodha Road — Chak 4&5/JB)',
       'citi-housing-phase-1-sargodha-road-master-plan',
       'Faisalabad',
-      'Sargodha Road near M-4 Interchange, Faisalabad',
+      'Sargodha Road, Faisalabad',
       'Established developed residential and commercial blocks A through G plus extensions. Chak 4&5/JB listed Approved on FDA registry (2,182 plots).',
-      '/images/cat-homes.webp',
-      '/images/cat-homes.webp',
+      '/images/real-colonnade.webp',
+      '/images/real-colonnade.webp',
       true,
       true
     )
