@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           Public visitors cannot post property listings directly to this portal — all inventory is curated and verified exclusively by Property Bank Real Estate. We never sell, rent, or distribute client contact numbers to third-party marketing brokers.
         </p>
         <p>
-          To inspect, update, or request deletion of your submitted inquiry or alert record, contact <strong>{BUSINESS_IDENTITY.owner}</strong> 24/7 via WhatsApp/Phone at <strong>{BUSINESS_IDENTITY.phoneDisplay}</strong>, email <strong>{BUSINESS_IDENTITY.email}</strong>, or visit our office Mon–Sat 11:00 AM–7:00 PM (closed Sunday &amp; 25 December).
+          To inspect, update, or request deletion of your submitted inquiry or alert record, contact <strong>{BUSINESS_IDENTITY.owner}</strong> ({BUSINESS_IDENTITY.officeHours}) via WhatsApp/Phone at <strong>{BUSINESS_IDENTITY.phoneDisplay}</strong>, email <strong>{BUSINESS_IDENTITY.email}</strong>, or at {BUSINESS_IDENTITY.address}.
         </p>
       </div>
     </div>

@@ -87,7 +87,7 @@ export default async function FileCheckTransferPage() {
           },
           {
             q: 'Can Property Bank check a file for me even if I found the seller elsewhere?',
-            a: 'Yes — contact Asif Sadiq on 0302 8658450 or visit Office 11 AA Commercial Mon–Sat 11 AM–7 PM to request independent ledger and site verification.',
+            a: 'Yes — contact Asif Sadiq at +92 302 8658450 (Open 24 hours, Sunday–Saturday) or at Citi Housing, Samundri Rd, A Faisalabad, 38000, Pakistan to request independent ledger and site verification.',
           },
         ],
         listingFilter: { purpose: 'buy' },

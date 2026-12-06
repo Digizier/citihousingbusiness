@@ -69,7 +69,7 @@ export default async function BlockRatesPage() {
             heading: 'How Property Bank Verifies Live Asking Demand Before Token',
             body: [
               'Led by Asif Sadiq since 2017 at Office 11 AA Commercial (Main Commercial Market, Samundri Road), Property Bank cross-checks every rate with live seller mandates, recent closed transfer prices, and society office ledger printouts.',
-              'Before paying any token or biana, confirm today’s live owner demand, society transfer fee schedule, and NDC clearance directly on WhatsApp 0302 8658450 (24/7) or during walk-in hours Mon–Sat 11:00 AM–7:00 PM.',
+              'Before paying any token or biana, confirm today’s live owner demand, society transfer fee schedule, and NDC clearance directly via our 24/7 line at +92 302 8658450 (Open 24 hours, Sunday–Saturday) at Citi Housing, Samundri Rd, A Faisalabad, 38000.',
             ],
           },
         ],

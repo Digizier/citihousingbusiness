@@ -64,7 +64,7 @@ export default function Header({
               className="flex items-center gap-1 hover:text-white transition-colors"
             >
               <MapPin className="w-3.5 h-3.5 text-brassGold-400" />
-              <span>11 AA Commercial Office</span>
+              <span>Citi Housing, Samundri Rd, A (83JH+RX)</span>
             </a>
             <a
               href={reviewHref}

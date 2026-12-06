@@ -60,7 +60,7 @@ export default async function HowToBuyPlotPage() {
             heading: 'Steps 6–7: Written Biana, Bank Pay-Orders & Biometric Transfer',
             body: [
               'Property Bank Real Estate (founded 2017 by Asif Sadiq) drafts clear written biana agreements at Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, explicitly stating the road (Samundri vs Sargodha), block name, plot number, total agreed price, transfer fee responsibility, and NDC timeline.',
-              'On transfer day, settle balances strictly through crossed bank cheques or pay-orders against an approved No Demand Certificate (NDC) and biometric verification at the society transfer branch. Visit Mon–Sat 11:00 AM–7:00 PM (closed Sundays & 25 Dec) or message 24/7 on WhatsApp 0302 8658450.',
+              'On transfer day, settle balances strictly through crossed bank cheques or pay-orders against an approved No Demand Certificate (NDC) and biometric verification at the society transfer branch. Connect anytime (Open 24 hours, Sunday–Saturday) at +92 302 8658450 or Citi Housing, Samundri Rd, A Faisalabad, 38000.',
             ],
           },
         ],

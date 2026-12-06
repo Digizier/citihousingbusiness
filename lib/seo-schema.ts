@@ -23,12 +23,12 @@ export function buildRealEstateAgentJsonLd() {
     hasMap: BUSINESS_IDENTITY.googleMapsUrl,
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 31.3474,
-      longitude: 73.0631,
+      latitude: BUSINESS_IDENTITY.geo.lat,
+      longitude: BUSINESS_IDENTITY.geo.lng,
     },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road',
+      streetAddress: 'Citi Housing, Samundri Rd, A',
       addressLocality: 'Faisalabad',
       addressRegion: 'Punjab',
       postalCode: '38000',
@@ -37,9 +37,9 @@ export function buildRealEstateAgentJsonLd() {
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '11:00',
-        closes: '19:00',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '00:00',
+        closes: '23:59',
       },
     ],
     contactPoint: {
@@ -66,7 +66,7 @@ export function buildWebsiteJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Property Bank Real Estate — Citi Housing Faisalabad',
+    name: 'Property Bank Real Estate Faisalabad — Citi Housing',
     url: BUSINESS_IDENTITY.siteUrl,
     potentialAction: {
       '@type': 'SearchAction',

@@ -69,7 +69,7 @@ export default async function OverseasDeskPage() {
           },
           {
             q: 'What hours can overseas buyers call Property Bank?',
-            a: 'Walk-in office hours are Mon–Sat 11 AM–7 PM PKT (closed Sun & 25 Dec), while our phone and WhatsApp advisory desk operates 24/7 at +92 302 8658450.',
+            a: 'Property Bank Real Estate Faisalabad operates Open 24 hours (Sunday through Saturday) on phone and WhatsApp at +92 302 8658450 so overseas families in the UK, UAE, Saudi Arabia, Europe, and North America can coordinate in their own time zone.',
           },
           {
             q: 'How do overseas buyers pay safely without handing cash to individuals?',

@@ -1,36 +1,39 @@
 export const BUSINESS_IDENTITY = {
-  brandName: 'Property Bank Real Estate',
-  shortName: 'Property Bank',
+  brandName: 'Property Bank Real Estate Faisalabad',
+  shortName: 'Property Bank Real Estate',
   owner: 'Asif Sadiq',
   establishedYear: '2017',
   domain: 'citihousingbusiness.com',
   siteUrl: 'https://citihousingbusiness.com',
-  phoneDisplay: '0302 8658450',
+  gaMeasurementId: 'G-72NXRBWXN9',
+  gtmContainerId: 'GTM-5RFZRL25',
+  phoneDisplay: '+92 302 8658450',
   phoneTel: '+923028658450',
   whatsappNumber: '923028658450',
   email: 'asifsadiq123@gmail.com',
-  address: 'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Faisalabad, 38000, Pakistan',
-  shortAddress: 'Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road, Faisalabad',
+  address: 'Citi Housing, Samundri Rd, A Faisalabad, 38000, Pakistan',
+  shortAddress: 'Citi Housing, Samundri Rd, A Faisalabad, 38000, Pakistan',
+  plusCode: '83JH+RX Faisalabad, Pakistan',
   geo: {
-    lat: 31.3474,
-    lng: 73.0631,
+    lat: 31.3321,
+    lng: 73.0799,
   },
-  officeHours: 'Mon–Sat: 11:00 AM – 7:00 PM (Sun & 25 Dec Closed) • 24/7 WhatsApp Service',
-  serviceHours: '24/7 Call & WhatsApp Desk (0302 8658450)',
+  officeHours: 'Open 24 hours (Sunday–Saturday)',
+  serviceHours: 'Open 24 hours • Call & WhatsApp +92 302 8658450',
   disclaimer:
-    'Independent Property Consultancy – Specializing in Citi Housing Samundri Road, Faisalabad (Since 2017).',
+    'Independent Property Consultancy – Specializing in Citi Housing, Samundri Rd, Faisalabad (Since 2017).',
   legalDisclaimer:
-    'Property Bank Real Estate (Asif Sadiq) is an independent property consultancy (Est. 2017). Citi Housing is developed by Citi Housing (Pvt) Ltd (citihousing.pk). Prices shown are location-dependent asking ranges subject to owner confirmation — confirm live rates on WhatsApp 0302 8658450 before payment.',
+    'Property Bank Real Estate Faisalabad (Asif Sadiq) is an independent property consultancy (Est. 2017). Citi Housing is developed by Citi Housing (Pvt) Ltd (citihousing.pk). Prices shown are location-dependent asking ranges subject to owner confirmation — confirm live rates on WhatsApp +92 302 8658450 before payment.',
   zameenUrl:
     'https://www.zameen.com/agents/Faisalabad/Property_Bank_And_Developer-204676/',
   facebookUrl: 'https://www.facebook.com/share/1ENorMXvuw/',
   googleMapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=31.3474,73.0631',
+    'https://www.google.com/maps/search/?api=1&query=Property+Bank+Real+Estate+Faisalabad,+83JH%2BRX+Faisalabad,+Pakistan',
   googleMapsEmbedUrl:
-    'https://maps.google.com/maps?q=31.3474,73.0631&t=&z=16&ie=UTF8&iwloc=addr&output=embed',
+    'https://maps.google.com/maps?q=Property+Bank+Real+Estate+Faisalabad,+Citi+Housing+Samundri+Rd+A+Faisalabad+38000&t=&z=16&ie=UTF8&iwloc=addr&output=embed',
   // Branded Google search fallback until verified Place ID / g.page/r review link is linked from GBP manager
   googleReviewUrl:
-    'https://www.google.com/search?q=Property+Bank+Real+Estate+Faisalabad+Citi+Housing+Samundri+Road',
+    'https://www.google.com/search?q=Property+Bank+Real+Estate+Faisalabad',
   gbpRatingText: '4.5',
   gbpReviewCount: 363,
   officialReferences: {
@@ -49,7 +52,7 @@ export function buildRouteMetadata(opts: {
 }) {
   const fullTitle = opts.absoluteTitle
     ? opts.pageTitle
-    : `${opts.pageTitle} | ${BUSINESS_IDENTITY.brandName}`;
+    : `${opts.pageTitle} | ${BUSINESS_IDENTITY.shortName}`;
   const canonicalUrl = `${BUSINESS_IDENTITY.siteUrl}${opts.canonicalPath}`;
 
   return {

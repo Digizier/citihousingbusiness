@@ -6,7 +6,7 @@ import { MONTHLY_SERVICE_CHARGES_ROWS } from '@/lib/rates-data';
 import { buildBreadcrumbJsonLd } from '@/lib/seo-schema';
 
 const PAGE_DESC =
-  'Established 2017 — About Asif Sadiq & Property Bank Real Estate at Office 11 AA Commercial, Citi Housing Samundri Road, Faisalabad (363 reviews).';
+  'Established 2017 — About Asif Sadiq & Property Bank Real Estate Faisalabad at Citi Housing, Samundri Rd, A Faisalabad (363 reviews).';
 
 export const metadata: Metadata = buildRouteMetadata({
   pageTitle: 'About Asif Sadiq (Est. 2017)',
@@ -58,11 +58,11 @@ export default function AboutPage() {
         </div>
 
         <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-          Established in <strong>{BUSINESS_IDENTITY.establishedYear}</strong> and led by founder and principal consultant <strong>{BUSINESS_IDENTITY.owner}</strong>, Property Bank Real Estate operates from <strong>{BUSINESS_IDENTITY.address}</strong>. For over nine years, our Samundri Road advisory desk has guided local families and overseas Pakistanis through transparent residential plots, custom houses, commercial plazas, rentals, and plot file transfers across Citi Housing Samundri Road and Sargodha Road.
+          Established in <strong>{BUSINESS_IDENTITY.establishedYear}</strong> and led by founder and principal consultant <strong>{BUSINESS_IDENTITY.owner}</strong>, <strong>{BUSINESS_IDENTITY.brandName}</strong> operates at <strong>{BUSINESS_IDENTITY.address}</strong> (Plus Code: {BUSINESS_IDENTITY.plusCode}). For over nine years, our advisory desk has guided local families and overseas Pakistanis through transparent residential plots, custom houses, commercial plazas, rentals, and plot file transfers across Citi Housing Samundri Road and Sargodha Road.
         </p>
 
         <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-          Property Bank Real Estate is an <strong>independent consultancy</strong> with all site rights owned exclusively by Asif Sadiq — we are not the official developer portal of{' '}
+          Property Bank Real Estate Faisalabad is an <strong>independent consultancy</strong> with all site rights owned exclusively by Asif Sadiq — we are not the official developer portal of{' '}
           <a href={BUSINESS_IDENTITY.officialReferences.developerUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-emeraldDeep-800 underline">
             Citi Housing (Pvt) Ltd (citihousing.pk)
           </a>
@@ -96,22 +96,22 @@ export default function AboutPage() {
           </div>
 
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200">
-            <div className="text-xs text-slate-500 font-bold uppercase">Office Hours</div>
+            <div className="text-xs text-slate-500 font-bold uppercase">Hours (Sun–Sat)</div>
             <div className="text-xs font-bold text-emeraldDeep-950 mt-1 flex items-start gap-1.5">
               <Clock className="w-4 h-4 text-brassGold-600 flex-shrink-0" />
-              <span>Mon–Sat: 11 AM – 7 PM (Closed Sunday &amp; 25 Dec)</span>
+              <span>{BUSINESS_IDENTITY.officeHours}</span>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200">
-            <div className="text-xs text-slate-500 font-bold uppercase">24/7 Helpline &amp; Office</div>
+            <div className="text-xs text-slate-500 font-bold uppercase">Helpline &amp; Location</div>
             <div className="text-base font-extrabold text-emeraldDeep-950 mt-1 flex items-center gap-1.5">
               <Phone className="w-4 h-4 text-brassGold-600" />
               <a href={`tel:${BUSINESS_IDENTITY.phoneTel}`}>{BUSINESS_IDENTITY.phoneDisplay}</a>
             </div>
             <p className="text-[11px] text-slate-600 mt-1 flex items-start gap-1">
               <MapPin className="w-3.5 h-3.5 text-brassGold-600 flex-shrink-0 mt-0.5" />
-              <span>Office 11 AA Commercial, Main Commercial Market</span>
+              <span>{BUSINESS_IDENTITY.address}</span>
             </p>
           </div>
         </div>
@@ -121,13 +121,13 @@ export default function AboutPage() {
           <div className="md:col-span-5">
             <img
               src="/images/real-gate.webp"
-              alt="Citi Housing Samundri Road entrance belt near Property Bank Office 11 AA Commercial"
+              alt="Citi Housing Samundri Road entrance near Property Bank Real Estate Faisalabad"
               width={800}
               height={500}
               className="w-full h-48 object-cover rounded-2xl border border-stoneCream-200"
             />
             <p className="text-[11px] text-slate-500 mt-1.5">
-              Citi Housing Samundri Road entrance belt — near Office 11 AA Commercial, Main Commercial Market.
+              {BUSINESS_IDENTITY.address} ({BUSINESS_IDENTITY.plusCode}).
             </p>
           </div>
           <div className="md:col-span-7 space-y-2.5">
@@ -139,7 +139,7 @@ export default function AboutPage() {
               Asif Sadiq — Principal Consultant (Since 2017)
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Every block rate table, FDA Chak verification note, and guide published on citihousingbusiness.com is reviewed by <strong>Asif Sadiq</strong> based on physical deal closings, society transfer-counter ledger printouts, and owner mandates handled at Office 11 AA Commercial. Our agency also maintains an active verified agency presence on Zameen under <em>Property Bank And Developer</em>.
+              Every block rate table, FDA Chak verification note, and guide published on citihousingbusiness.com is reviewed by <strong>Asif Sadiq</strong> based on physical deal closings, society transfer-counter ledger printouts, and owner mandates handled at {BUSINESS_IDENTITY.address}. Our agency also maintains an active verified agency presence on Zameen under <em>Property Bank And Developer</em>.
             </p>
             <ul className="text-xs text-slate-700 space-y-1">
               <li className="flex items-center gap-1.5">
@@ -189,7 +189,7 @@ export default function AboutPage() {
             Facebook Page ↗
           </a>
           <Link href="/contact/" prefetch={false} className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold">
-            Visit Office 11 AA Commercial →
+            Contact Property Bank Office →
           </Link>
         </div>
       </div>

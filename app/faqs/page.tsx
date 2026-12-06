@@ -49,11 +49,11 @@ const FAQS = [
   },
   {
     q: 'How do I verify a Citi Housing plot file or allotment before paying token?',
-    a: 'Visit our desk at Office 11 AA Commercial (Main Commercial Market, Samundri Road) with the allotment copy and seller CNIC. We verify the official society ledger balance, utility arrears, and No Demand Certificate (NDC) eligibility directly at the society transfer branch before token.',
+    a: `Connect with our advisory desk at ${BUSINESS_IDENTITY.address} (${BUSINESS_IDENTITY.phoneDisplay}) with the allotment copy and seller CNIC. We verify the official society ledger balance, utility arrears, and No Demand Certificate (NDC) eligibility directly at the society transfer branch before token.`,
   },
   {
-    q: 'Where is Property Bank Real Estate office located and what are the office timings?',
-    a: `${BUSINESS_IDENTITY.shortAddress}. Walk-in hours are Monday–Saturday, 11:00 AM – 7:00 PM (closed Sundays & 25 December). Phone & WhatsApp consultation on 0302 8658450 operates 24 hours a day.`,
+    q: 'Where is Property Bank Real Estate Faisalabad located and what are the hours?',
+    a: `${BUSINESS_IDENTITY.address} (Plus Code: ${BUSINESS_IDENTITY.plusCode}). ${BUSINESS_IDENTITY.officeHours} on ${BUSINESS_IDENTITY.phoneDisplay}.`,
   },
   {
     q: 'Who develops Citi Housing Faisalabad vs who owns Property Bank?',

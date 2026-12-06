@@ -19,6 +19,23 @@ export async function trackEvent(
   }
 
   try {
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    if (typeof w.gtag === 'function') {
+      const eventName =
+        eventType === 'whatsapp'
+          ? 'whatsapp_click'
+          : eventType === 'call'
+          ? 'phone_call_click'
+          : 'view_item';
+      w.gtag('event', eventName, {
+        item_id: propId,
+        item_name: property?.title || (propId === 'site' ? 'Homepage / Site' : 'Property Listing'),
+        item_category: property?.type || 'General',
+      });
+    }
+  } catch {}
+
+  try {
     await dbClient.rpc('record_analytics_event', {
       p_property_id: propId,
       p_property_title: property?.title || (propId === 'site' ? 'Homepage / Site' : 'Property Listing'),

@@ -115,8 +115,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 'default',
   site_name: BUSINESS_IDENTITY.brandName,
   tagline: BUSINESS_IDENTITY.disclaimer,
-  phones: '03028658450',
-  whatsapp: '923028658450',
+  phones: BUSINESS_IDENTITY.phoneDisplay,
+  whatsapp: BUSINESS_IDENTITY.whatsappNumber,
   email: BUSINESS_IDENTITY.email,
   address: BUSINESS_IDENTITY.address,
   office_hours: BUSINESS_IDENTITY.officeHours,
@@ -125,13 +125,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   facebook_url: BUSINESS_IDENTITY.facebookUrl,
   zameen_url: BUSINESS_IDENTITY.zameenUrl,
   bank_name: 'Meezan Bank / Allied Bank',
-  bank_account_title: 'Property Bank Real Estate (Asif Sadiq)',
-  bank_account_number: 'Confirm IBAN on WhatsApp 0302 8658450',
+  bank_account_title: 'Property Bank Real Estate Faisalabad (Asif Sadiq)',
+  bank_account_number: 'Confirm IBAN on WhatsApp +92 302 8658450',
   jazzcash_title: 'Asif Sadiq',
-  jazzcash_number: '03028658450',
+  jazzcash_number: '+92 302 8658450',
   easypaisa_title: 'Asif Sadiq',
-  easypaisa_number: '03028658450',
-  ga_measurement_id: '',
+  easypaisa_number: '+92 302 8658450',
+  ga_measurement_id: BUSINESS_IDENTITY.gaMeasurementId,
   gsc_verification_code: '',
 };
 
@@ -394,7 +394,30 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         .eq('id', 'default')
         .maybeSingle();
       if (error || !data) return DEFAULT_SITE_SETTINGS;
-      return { ...DEFAULT_SITE_SETTINGS, ...(data as SiteSettings) };
+      const row = data as SiteSettings;
+      // Upgrade pre-GMB legacy seeded strings transparently to exact live GBP NAP & GA4 ID
+      const isLegacyName = row.site_name === 'Property Bank Real Estate';
+      const isLegacyPhone = row.phones === '03028658450';
+      const isLegacyAddr =
+        typeof row.address === 'string' && row.address.startsWith('Office 11 AA Commercial');
+      const isLegacyHours =
+        typeof row.office_hours === 'string' && row.office_hours.includes('11:00 AM');
+      const isLegacyMap =
+        typeof row.google_maps_url === 'string' &&
+        row.google_maps_url.includes('Property+Bank+Real+Estate+Citi+Housing+Samundri+Road+Faisalabad');
+
+      return {
+        ...DEFAULT_SITE_SETTINGS,
+        ...row,
+        site_name: isLegacyName || !row.site_name ? DEFAULT_SITE_SETTINGS.site_name : row.site_name,
+        phones: isLegacyPhone || !row.phones ? DEFAULT_SITE_SETTINGS.phones : row.phones,
+        address: isLegacyAddr || !row.address ? DEFAULT_SITE_SETTINGS.address : row.address,
+        office_hours:
+          isLegacyHours || !row.office_hours ? DEFAULT_SITE_SETTINGS.office_hours : row.office_hours,
+        google_maps_url:
+          isLegacyMap || !row.google_maps_url ? DEFAULT_SITE_SETTINGS.google_maps_url : row.google_maps_url,
+        ga_measurement_id: row.ga_measurement_id?.trim() || DEFAULT_SITE_SETTINGS.ga_measurement_id,
+      };
     } catch {
       return DEFAULT_SITE_SETTINGS;
     }

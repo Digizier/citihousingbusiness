@@ -9,6 +9,7 @@ import MobileBottomNav from './MobileBottomNav';
 import WhatsAppFloatingButton from './WhatsAppFloatingButton';
 import ScrollToTop from './ScrollToTop';
 import { getSiteSettings, DB_EVENTS, invalidateCatalogMemoryCache } from '@/lib/db';
+import { BUSINESS_IDENTITY } from '@/lib/constants';
 import { SiteSettings } from '@/lib/types';
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
@@ -55,7 +56,18 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  const gaId = settings?.ga_measurement_id || process.env.NEXT_PUBLIC_GA_ID || '';
+  const gaId =
+    settings?.ga_measurement_id?.trim() ||
+    process.env.NEXT_PUBLIC_GA_ID ||
+    BUSINESS_IDENTITY.gaMeasurementId;
+
+  useEffect(() => {
+    if (isAdmin || !gaId || typeof window === 'undefined') return;
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    if (typeof w.gtag === 'function') {
+      w.gtag('config', gaId, { page_path: pathname });
+    }
+  }, [pathname, gaId, isAdmin]);
 
   if (isAdmin) {
     return (

@@ -6,7 +6,7 @@ import PropertyMapBox from '@/components/PropertyMapBox';
 import { buildBreadcrumbJsonLd } from '@/lib/seo-schema';
 
 const PAGE_DESC =
-  'Visit Property Bank Real Estate at Office 11 AA Commercial, Citi Housing Samundri Road Faisalabad. Mon–Sat 11 AM–7 PM • 24/7 WhatsApp 0302 8658450.';
+  'Visit Property Bank Real Estate Faisalabad at Citi Housing, Samundri Rd, A Faisalabad, 38000, Pakistan (83JH+RX). Open 24 hours • +92 302 8658450.';
 
 export const metadata: Metadata = buildRouteMetadata({
   pageTitle: 'Contact Us — Samundri Rd Desk',
@@ -29,24 +29,24 @@ export default function ContactPage() {
 
       <section className="bg-white border border-stoneCream-200 rounded-3xl p-5 sm:p-8 space-y-5">
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-emeraldDeep-950">
-          Contact Property Bank Real Estate — Samundri Road Office
+          Contact Property Bank Real Estate Faisalabad
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          {BUSINESS_IDENTITY.disclaimer} Visit our office in person Monday through Saturday or message <strong>{BUSINESS_IDENTITY.owner}</strong> 24/7 on WhatsApp for live rates, plot verification, and unedited street video walkthroughs.
+          {BUSINESS_IDENTITY.disclaimer} Visit us or message <strong>{BUSINESS_IDENTITY.owner}</strong> 24 hours a day (Sunday–Saturday) for live plot rates, ledger verification, and unedited street video walkthroughs across Citi Housing Faisalabad.
         </p>
 
         <h2 className="font-serif text-lg font-bold text-emeraldDeep-950 pt-1">
-          Office NAP, Walk-In Timings &amp; 24/7 Helpline
+          Verified Google Business Profile NAP &amp; Helpline
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1 text-xs sm:text-sm">
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
-            <div className="font-bold text-slate-500 text-[11px] uppercase">24/7 Phone &amp; WhatsApp</div>
+            <div className="font-bold text-slate-500 text-[11px] uppercase">Phone &amp; WhatsApp</div>
             <a href={`tel:${BUSINESS_IDENTITY.phoneTel}`} className="font-extrabold text-emeraldDeep-950 flex items-center gap-2 text-base">
               <Phone className="w-4 h-4 text-brassGold-600" />
               <span>{BUSINESS_IDENTITY.phoneDisplay}</span>
             </a>
-            <p className="text-[11px] text-emerald-700 font-semibold">24 Hours Call &amp; WhatsApp Desk</p>
+            <p className="text-[11px] text-emerald-700 font-semibold">Direct Call &amp; WhatsApp Desk</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
@@ -58,12 +58,12 @@ export default function ContactPage() {
           </div>
 
           <div className="p-4 rounded-2xl bg-stoneCream-50 border border-stoneCream-200 space-y-1">
-            <div className="font-bold text-slate-500 text-[11px] uppercase">Office Hours (Walk-In)</div>
+            <div className="font-bold text-slate-500 text-[11px] uppercase">Hours (Sun–Sat)</div>
             <div className="font-bold text-emeraldDeep-950 flex items-start gap-2">
               <Clock className="w-4 h-4 text-brassGold-600 flex-shrink-0 mt-0.5" />
               <div>
-                <div>Mon–Sat: 11:00 AM – 7:00 PM</div>
-                <div className="text-[11px] text-amber-700 font-semibold mt-0.5">Closed Sunday &amp; 25 December</div>
+                <div>Open 24 hours</div>
+                <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">Sunday through Saturday</div>
               </div>
             </div>
           </div>
@@ -72,7 +72,10 @@ export default function ContactPage() {
             <div className="font-bold text-slate-500 text-[11px] uppercase">Exact Office Address</div>
             <div className="font-bold text-emeraldDeep-950 flex items-start gap-2">
               <MapPin className="w-4 h-4 text-brassGold-600 flex-shrink-0 mt-0.5" />
-              <span>{BUSINESS_IDENTITY.address}</span>
+              <div>
+                <div>{BUSINESS_IDENTITY.address}</div>
+                <div className="text-[11px] text-slate-600 font-semibold mt-0.5">Plus Code: {BUSINESS_IDENTITY.plusCode}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -92,10 +95,10 @@ export default function ContactPage() {
 
       <section className="space-y-3">
         <h2 className="font-serif text-lg font-bold text-emeraldDeep-950 px-1">
-          Directions to Office 11 AA Commercial (GPS Pin)
+          Directions to Property Bank Real Estate Faisalabad ({BUSINESS_IDENTITY.plusCode})
         </h2>
         <PropertyMapBox
-          location="Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road"
+          location={BUSINESS_IDENTITY.address}
           mapUrl={BUSINESS_IDENTITY.googleMapsUrl}
         />
       </section>

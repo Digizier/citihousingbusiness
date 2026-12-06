@@ -185,7 +185,7 @@ export default function HomeClient({
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Looking for a verified plot, family home, or honest file rate without dealer guesswork? Meet <strong>Asif Sadiq</strong> at <strong>Property Bank Real Estate (Est. 2017)</strong>, right inside <strong>Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road</strong>. We walk you through live block pricing, check society ledgers in person, and arrange same-day street visits across Samundri Road and Sargodha Road.
+              Looking for a verified plot, family home, or honest file rate without dealer guesswork? Meet <strong>Asif Sadiq</strong> at <strong>Property Bank Real Estate Faisalabad (Est. 2017)</strong>, located at <strong>{BUSINESS_IDENTITY.address}</strong> (Plus Code: {BUSINESS_IDENTITY.plusCode}). We walk you through live block pricing, check society ledgers in person, and arrange same-day street visits across Samundri Road and Sargodha Road.
             </p>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-emeraldDeep-800 bg-brassGold-50 border border-brassGold-200 rounded-xl px-3 py-2">
@@ -203,7 +203,7 @@ export default function HomeClient({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brassGold-500 to-brassGold-400 hover:from-brassGold-400 hover:to-brassGold-300 text-emeraldDeep-950 text-xs font-extrabold shadow-sm min-h-[48px]"
               >
                 <MessageCircle className="w-4 h-4 text-emeraldDeep-950" />
-                <span>24/7 WhatsApp {BUSINESS_IDENTITY.phoneDisplay}</span>
+                <span>WhatsApp {BUSINESS_IDENTITY.phoneDisplay}</span>
               </a>
               <a
                 href={settings?.google_review_url || BUSINESS_IDENTITY.googleReviewUrl}

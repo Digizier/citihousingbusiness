@@ -124,7 +124,10 @@ export default function Footer({ settings }: { settings: SiteSettings | null }) 
             </h2>
             <div className="flex items-start gap-2 text-stoneCream-200/85">
               <MapPin className="w-4 h-4 text-brassGold-400 flex-shrink-0 mt-0.5" />
-              <span className="break-words">{address}</span>
+              <div className="min-w-0">
+                <div className="break-words">{address}</div>
+                <div className="text-[10px] text-stoneCream-200/65 mt-0.5">Plus Code: {BUSINESS_IDENTITY.plusCode}</div>
+              </div>
             </div>
             <div className="text-[11px] text-brassGold-300 font-semibold leading-relaxed">
               {settings?.office_hours || BUSINESS_IDENTITY.officeHours}

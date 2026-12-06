@@ -52,7 +52,7 @@ export default async function SamundriRoadHubPage() {
           {
             heading: 'On-Site Verification from Office 11 AA Commercial',
             body: [
-              'Because our office sits right inside Main Commercial Market on Samundri Road, buyers can walk in Monday through Saturday (11:00 AM – 7:00 PM; closed Sundays & 25 Dec) or message 24/7 on WhatsApp 0302 8658450 for same-day physical visits across Blocks A–F, Glow Park, Executive, and Sports Arena.',
+              'Because our desk operates at Citi Housing, Samundri Rd, A Faisalabad, 38000, buyers can connect 24 hours a day (Sunday–Saturday) via +92 302 8658450 or arrange same-day physical visits across Blocks A–F, Glow Park, Executive, and Sports Arena.',
               'Before any token payment, we inspect paid installment challans, verify zero overdue maintenance charges, obtain an official NDC ledger printout at the society transfer branch, and prepare clear written biana terms.',
             ],
           },
@@ -71,11 +71,11 @@ export default async function SamundriRoadHubPage() {
             a: 'Yes — on the official fda.gov.pk private housing schemes registry, CITI Housing Scheme Chak No. 234/RB (Samundri Road, 1,790 Kanal / 2,157 plots) holds Approved status.',
           },
           {
-            q: 'Where is Property Bank’s office on Samundri Road?',
-            a: 'Property Bank Real Estate (Asif Sadiq) sits at Office 11 AA Commercial, Main Commercial Market, Citi Housing Samundri Road (Mon–Sat 11 AM–7 PM; 24/7 WhatsApp 0302 8658450).',
+            q: 'Where is Property Bank Real Estate Faisalabad located and what are the hours?',
+            a: 'Property Bank Real Estate Faisalabad (Asif Sadiq) is located at Citi Housing, Samundri Rd, A Faisalabad, 38000, Pakistan (Plus Code: 83JH+RX Faisalabad) — Open 24 hours (Sunday–Saturday) on +92 302 8658450.',
           },
         ],
-        mapLocation: 'Office 11 AA Commercial Main Commercial Market Citi Housing Samundri Road Faisalabad',
+        mapLocation: 'Property Bank Real Estate Faisalabad Citi Housing Samundri Rd A Faisalabad 38000 Pakistan',
         listingFilter: { society_phase: 'Samundri' },
         relatedLinks: [
           { label: 'Glow Park Block (B Block Ext)', href: '/samundri-road-glow-park-block/' },
