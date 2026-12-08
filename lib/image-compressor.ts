@@ -1,4 +1,5 @@
-import { dbClient } from './supabase';
+import { dbClient, getAdminStorageClient } from './supabase';
+import { getAdminSessionToken } from './db';
 
 export interface CompressionOptions {
   maxWidth?: number;
@@ -90,34 +91,36 @@ export async function uploadWebpImageToBucket(
   const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
   const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${cleanName}.webp`;
 
-  const { data, error } = await dbClient.storage.from(bucket).upload(fileName, webpBlob, {
+  const client = bucket === 'payment-proofs' ? dbClient : getAdminStorageClient(getAdminSessionToken());
+  const { data, error } = await client.storage.from(bucket).upload(fileName, webpBlob, {
     contentType: 'image/webp',
     cacheControl: '31536000',
-    upsert: true,
+    upsert: false,
   });
 
   if (error) {
     throw new Error(`Media upload error: ${error.message}`);
   }
 
-  const { data: urlData } = dbClient.storage.from(bucket).getPublicUrl(data.path);
+  const { data: urlData } = client.storage.from(bucket).getPublicUrl(data.path);
   return urlData.publicUrl;
 }
 
 export async function uploadPdfToStorage(file: File): Promise<string> {
   const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48);
-  const fileName = `${Date.now()}_${cleanName}.pdf`;
+  const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${cleanName}.pdf`;
 
-  const { data, error } = await dbClient.storage.from('master-plans').upload(fileName, file, {
+  const client = getAdminStorageClient(getAdminSessionToken());
+  const { data, error } = await client.storage.from('master-plans').upload(fileName, file, {
     contentType: 'application/pdf',
     cacheControl: '31536000',
-    upsert: true,
+    upsert: false,
   });
 
   if (error) {
     throw new Error(`Document upload error: ${error.message}`);
   }
 
-  const { data: urlData } = dbClient.storage.from('master-plans').getPublicUrl(data.path);
+  const { data: urlData } = client.storage.from('master-plans').getPublicUrl(data.path);
   return urlData.publicUrl;
 }

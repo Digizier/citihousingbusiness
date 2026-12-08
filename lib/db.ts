@@ -1,4 +1,4 @@
-import { dbClient } from './supabase';
+import { dbClient, getAdminStorageClient } from './supabase';
 import { BUSINESS_IDENTITY } from './constants';
 import { expandHinglishQuery } from './utils';
 import {
@@ -137,10 +137,12 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
 export function extractStoragePath(url?: string, bucketName = 'property-images'): string | null {
   if (!url || typeof url !== 'string') return null;
-  const marker = `/storage/v1/object/public/${bucketName}/`;
-  const idx = url.indexOf(marker);
-  if (idx !== -1) {
-    return decodeURIComponent(url.substring(idx + marker.length));
+  for (const kind of ['public', 'sign', 'authenticated']) {
+    const marker = `/storage/v1/object/${kind}/${bucketName}/`;
+    const idx = url.indexOf(marker);
+    if (idx !== -1) {
+      return decodeURIComponent(url.substring(idx + marker.length).split('?')[0]);
+    }
   }
   return null;
 }
@@ -151,10 +153,22 @@ async function cleanupStorageUrls(urls: (string | undefined)[], bucket: 'propert
     .filter((p): p is string => Boolean(p));
   if (paths.length === 0) return;
   try {
-    await dbClient.storage.from(bucket).remove(Array.from(new Set(paths)));
+    const adminClient = getAdminStorageClient(getAdminSessionToken());
+    await adminClient.storage.from(bucket).remove(Array.from(new Set(paths)));
   } catch (err) {
     console.warn('Storage cleanup note:', err);
   }
+}
+
+export async function getAdminPaymentProofSignedUrl(urlOrPath: string): Promise<string> {
+  const path = extractStoragePath(urlOrPath, 'payment-proofs');
+  if (!path) return urlOrPath;
+  const adminClient = getAdminStorageClient(getAdminSessionToken());
+  const { data, error } = await adminClient.storage.from('payment-proofs').createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message || 'Unable to generate secure payment proof link');
+  }
+  return data.signedUrl;
 }
 
 /* =========================================================================
@@ -190,19 +204,19 @@ export async function getProperties(filter: PropertyFilter = {}): Promise<{
       }
     }
     if (filter.block_name && filter.block_name !== 'All Blocks') {
-      const safeBlock = filter.block_name.replace(/[%_,]/g, '').trim();
+      const safeBlock = filter.block_name.replace(/[%_,()."']/g, '').trim();
       const shortLetter = safeBlock.replace(/\s+Block$/i, '').trim();
       if (/^[A-G]{1,2}$/i.test(shortLetter)) {
-        // Exact block match so "A Block" NEVER falsely matches "Sports Arena Block"
+        // Exact block match so "B Block" NEVER falsely matches "Block BB" or "B Block Extension"
         query = query.or(
-          `block_name.eq.${safeBlock},block_name.ilike.${shortLetter} Block%,location.ilike.Block ${shortLetter}%,location.ilike.${shortLetter} Block%`
+          `block_name.eq."${safeBlock}",block_name.ilike."${shortLetter} Block",block_name.ilike."Block ${shortLetter}",location.ilike."Block ${shortLetter},%",location.ilike."${shortLetter} Block,%"`
         );
       } else if (/glow park|b block ext/i.test(safeBlock)) {
         query = query.or(
-          `block_name.ilike.%Glow Park%,block_name.ilike.%B Block Ext%,location.ilike.%Glow Park%,location.ilike.%B Block Ext%`
+          `block_name.ilike."%Glow Park%",block_name.ilike."%B Block Ext%",location.ilike."%Glow Park%",location.ilike."%B Block Ext%"`
         );
       } else {
-        query = query.or(`block_name.ilike.%${safeBlock}%,location.ilike.%${safeBlock}%`);
+        query = query.or(`block_name.ilike."%${safeBlock}%",location.ilike."%${safeBlock}%"`);
       }
     }
     if (filter.category_id) query = query.eq('category_id', filter.category_id);
@@ -219,9 +233,11 @@ export async function getProperties(filter: PropertyFilter = {}): Promise<{
       const terms = expandHinglishQuery(filter.searchQuery).slice(0, 5);
       const orClauses = terms
         .map((t) => {
-          const safe = t.replace(/[%_,]/g, '');
-          return `title.ilike.%${safe}%,location.ilike.%${safe}%,block_name.ilike.%${safe}%,society_phase.ilike.%${safe}%,type.ilike.%${safe}%`;
+          const safe = t.replace(/[%_,()."']/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!safe) return '';
+          return `title.ilike."%${safe}%",location.ilike."%${safe}%",block_name.ilike."%${safe}%",society_phase.ilike."%${safe}%",type.ilike."%${safe}%"`;
         })
+        .filter(Boolean)
         .join(',');
       if (orClauses) query = query.or(orClauses);
     }
@@ -554,13 +570,25 @@ export function subscribeToLiveCatalogUpdates(onUpdate: () => void): () => void 
    SECURE ADMIN RPC OPERATIONS
    ========================================================================= */
 
-export async function verifyAdminPassword(password: string): Promise<{ valid: boolean; token: string }> {
+export async function verifyAdminPassword(
+  password: string
+): Promise<{ valid: boolean; token: string; locked?: boolean }> {
   const { data, error } = await dbClient.rpc('verify_admin_pin', { p_pin: password.trim() });
-  if (error || !data) return { valid: false, token: '' };
+  if (error || !data) return { valid: false, token: '', locked: false };
   const valid = Boolean(data.valid);
+  const locked = Boolean(data.locked);
   const token = String(data.token || '');
   if (valid && token) setAdminSessionToken(token);
-  return { valid, token };
+  return { valid, token, locked };
+}
+
+export async function adminLogout(): Promise<void> {
+  const token = getAdminSessionToken();
+  setAdminSessionToken('');
+  if (!token) return;
+  try {
+    await dbClient.rpc('admin_logout', { p_token: token });
+  } catch {}
 }
 
 export async function checkAdminSessionValid(): Promise<boolean> {

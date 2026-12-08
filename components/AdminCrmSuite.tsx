@@ -156,11 +156,12 @@ export default function AdminCrmSuite({
 
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickPlotNo.trim()) return onShowToast('Enter plot number', 'error');
+    const cleanPlotNo = quickPlotNo.trim().replace(/^#+/, '');
+    if (!cleanPlotNo) return onShowToast('Enter plot number', 'error');
     setQuickAdding(true);
     try {
       await adminSaveCrmItem({
-        plot_number: quickPlotNo.trim(),
+        plot_number: cleanPlotNo,
         block: quickBlock,
         society_phase: quickPhase,
         size_value: Number(quickSize) || 5,
@@ -183,10 +184,11 @@ export default function AdminCrmSuite({
 
   const handleSavePlotModal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingPlot?.plot_number?.trim()) return onShowToast('Plot number required', 'error');
+    const cleanPlotNo = editingPlot?.plot_number?.trim().replace(/^#+/, '') || '';
+    if (!cleanPlotNo) return onShowToast('Plot number required', 'error');
     setSavingPlot(true);
     try {
-      await adminSaveCrmItem(editingPlot);
+      await adminSaveCrmItem({ ...editingPlot, plot_number: cleanPlotNo });
       setPlotModalOpen(false);
       onShowToast('CRM Plot saved');
       await onRefreshData();
@@ -205,9 +207,10 @@ export default function AdminCrmSuite({
       let count = 0;
       for (const line of lines) {
         const parts = line.split(/[\t,|]/).map((s) => s.trim());
-        if (!parts[0]) continue;
+        const cleanPlotNo = (parts[0] || '').replace(/^#+/, '');
+        if (!cleanPlotNo) continue;
         await adminSaveCrmItem({
-          plot_number: parts[0],
+          plot_number: cleanPlotNo,
           block: parts[1] || 'Glow Park Block',
           society_phase: parts[2] || CITI_PHASES[0],
           size_value: Number(parts[3]) || 5,
@@ -432,7 +435,7 @@ export default function AdminCrmSuite({
               <tbody className="divide-y divide-slate-800">
                 {filteredInventory.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-800/40">
-                    <td className="p-3 font-extrabold text-white">#{item.plot_number}</td>
+                    <td className="p-3 font-extrabold text-white">#{item.plot_number.replace(/^#+/, '')}</td>
                     <td className="p-3">
                       <div className="font-bold text-brassGold-300">{item.block}</div>
                       <div className="text-[11px] text-slate-400">{item.society_phase}</div>
@@ -450,9 +453,13 @@ export default function AdminCrmSuite({
                       <select
                         value={item.status}
                         onChange={async (e) => {
-                          await adminSaveCrmItem({ ...item, status: e.target.value as any });
-                          onShowToast('Status updated');
-                          onRefreshData();
+                          try {
+                            await adminSaveCrmItem({ ...item, status: e.target.value as any });
+                            onShowToast('Status updated');
+                            await onRefreshData();
+                          } catch (err: any) {
+                            onShowToast(err.message || 'Failed updating status', 'error');
+                          }
                         }}
                         className="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] font-bold text-white"
                       >
@@ -556,9 +563,13 @@ export default function AdminCrmSuite({
                         <select
                           value={lead.crm_stage || 'New'}
                           onChange={async (e) => {
-                            await adminUpdateInquiry(lead.id, { crm_stage: e.target.value });
-                            onShowToast('CRM stage updated');
-                            onRefreshData();
+                            try {
+                              await adminUpdateInquiry(lead.id, { crm_stage: e.target.value });
+                              onShowToast('CRM stage updated');
+                              await onRefreshData();
+                            } catch (err: any) {
+                              onShowToast(err.message || 'Failed updating stage', 'error');
+                            }
                           }}
                           className="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white"
                         >
@@ -568,9 +579,13 @@ export default function AdminCrmSuite({
                           type="date"
                           value={lead.follow_up_date || ''}
                           onChange={async (e) => {
-                            await adminUpdateInquiry(lead.id, { follow_up_date: e.target.value });
-                            onShowToast('Follow-up date updated');
-                            onRefreshData();
+                            try {
+                              await adminUpdateInquiry(lead.id, { follow_up_date: e.target.value });
+                              onShowToast('Follow-up date updated');
+                              await onRefreshData();
+                            } catch (err: any) {
+                              onShowToast(err.message || 'Failed updating date', 'error');
+                            }
                           }}
                           className="rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white"
                         />
@@ -611,10 +626,14 @@ export default function AdminCrmSuite({
                           <button
                             type="button"
                             onClick={async () => {
-                              await adminUpdateInquiry(lead.id, { crm_notes: noteDraft });
-                              setEditingNoteId(null);
-                              onShowToast('Note saved');
-                              onRefreshData();
+                              try {
+                                await adminUpdateInquiry(lead.id, { crm_notes: noteDraft });
+                                setEditingNoteId(null);
+                                onShowToast('Note saved');
+                                await onRefreshData();
+                              } catch (err: any) {
+                                onShowToast(err.message || 'Failed saving note', 'error');
+                              }
                             }}
                             className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
                           >
@@ -673,12 +692,28 @@ export default function AdminCrmSuite({
               <select value={editingPlot.society_phase || ''} onChange={(e) => setEditingPlot({ ...editingPlot, society_phase: e.target.value })} className="col-span-2 rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white">
                 {CITI_PHASES.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
+              <select value={editingPlot.category || 'Residential Plot'} onChange={(e) => setEditingPlot({ ...editingPlot, category: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white">
+                <option value="Residential Plot">Residential Plot</option>
+                <option value="House / Villa">House / Villa</option>
+                <option value="Commercial Plot / Shop">Commercial Plot / Shop</option>
+                <option value="File / Affidavit">File / Affidavit</option>
+                <option value="Rental">Rental</option>
+              </select>
+              <select value={editingPlot.status || 'Available'} onChange={(e) => setEditingPlot({ ...editingPlot, status: e.target.value as any })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white">
+                {INVENTORY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
               <input type="number" step={0.5} placeholder="Size" value={editingPlot.size_value || 5} onChange={(e) => setEditingPlot({ ...editingPlot, size_value: Number(e.target.value) })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               <select value={editingPlot.size_unit || 'Marla'} onChange={(e) => setEditingPlot({ ...editingPlot, size_unit: e.target.value as AreaUnit })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white">
                 {AREA_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
               </select>
               <input type="number" placeholder="Demand Price PKR" value={editingPlot.demand_price || ''} onChange={(e) => setEditingPlot({ ...editingPlot, demand_price: Number(e.target.value) })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               <input type="text" placeholder="Road Width (e.g. 40 ft)" value={editingPlot.road_width || ''} onChange={(e) => setEditingPlot({ ...editingPlot, road_width: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
+              <select value={editingPlot.deal_type || 'Direct Owner'} onChange={(e) => setEditingPlot({ ...editingPlot, deal_type: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white">
+                <option value="Direct Owner">Direct Owner</option>
+                <option value="Dealer / Mandate">Dealer / Mandate</option>
+                <option value="Company File">Company File</option>
+              </select>
+              <input type="text" placeholder="Features (e.g. Corner, Park Facing)" value={editingPlot.plot_features || ''} onChange={(e) => setEditingPlot({ ...editingPlot, plot_features: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               <input type="text" placeholder="Owner Name" value={editingPlot.owner_name || ''} onChange={(e) => setEditingPlot({ ...editingPlot, owner_name: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               <input type="tel" placeholder="Owner Phone" value={editingPlot.owner_phone || ''} onChange={(e) => setEditingPlot({ ...editingPlot, owner_phone: e.target.value })} className="rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               <textarea rows={2} placeholder="Private CRM Notes" value={editingPlot.notes || ''} onChange={(e) => setEditingPlot({ ...editingPlot, notes: e.target.value })} className="col-span-2 rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />

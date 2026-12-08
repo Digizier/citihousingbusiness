@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   Search,
@@ -54,205 +54,50 @@ interface PropertyListContentProps {
   seoContent?: CategorySeoContent;
 }
 
-export default function PropertyListContent({
-  title,
-  subtitle,
-  defaultPurpose = '',
-  defaultType = '',
-  defaultFlashOnly = false,
-  defaultPhase = '',
-  defaultBlock = '',
-  initialResult,
-  initialCategories,
-  initialSubcategories,
-  initialSettings = null,
-  seoContent,
-}: PropertyListContentProps) {
-  const [properties, setProperties] = useState<Property[]>(initialResult?.data || []);
-  const [total, setTotal] = useState(initialResult?.total || 0);
-  const [totalPages, setTotalPages] = useState(initialResult?.totalPages || 1);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(!initialResult);
+interface FilterControlsProps {
+  purpose: string;
+  setPurpose: (v: string) => void;
+  categoryId: string;
+  setCategoryId: (v: string) => void;
+  subcategoryId: string;
+  setSubcategoryId: (v: string) => void;
+  setType: (v: string) => void;
+  categories: Category[];
+  visibleSubcategories: Subcategory[];
+  areaSize: string;
+  setAreaSize: (v: string) => void;
+  phase: string;
+  setPhase: (v: string) => void;
+  block: string;
+  setBlock: (v: string) => void;
+  budgetPreset: string;
+  setBudgetPreset: (v: string) => void;
+  setPage: (v: number) => void;
+  onReset: () => void;
+}
 
-  const [categories, setCategories] = useState<Category[]>(initialCategories || []);
-  const [subcategories, setSubcategories] = useState<Subcategory[]>(initialSubcategories || []);
-  const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
-
-  // Filter States
-  const [purpose, setPurpose] = useState<string>(defaultPurpose);
-  const [type, setType] = useState<string>(defaultType);
-  const [phase, setPhase] = useState<string>(defaultPhase);
-  const [block, setBlock] = useState<string>(defaultBlock);
-  const [categoryId, setCategoryId] = useState<string>('');
-  const [subcategoryId, setSubcategoryId] = useState<string>('');
-  const [areaSize, setAreaSize] = useState<string>('');
-  const [budgetPreset, setBudgetPreset] = useState<string>('');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [flashOnly, setFlashOnly] = useState<boolean>(defaultFlashOnly);
-
-  // Mobile Filter Drawer (pure button selection; closes only on Done)
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
-  // Hydrate initial URL query params once on mount
-  const [urlHydrated, setUrlHydrated] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const sp = new URLSearchParams(window.location.search);
-      const qParam = sp.get('q');
-      const pParam = sp.get('purpose');
-      const tParam = sp.get('type');
-      const phParam = sp.get('phase');
-      const bParam = sp.get('block');
-      const sParam = sp.get('size');
-      const catParam = sp.get('category');
-      const budParam = sp.get('budget');
-      if (qParam) {
-        setSearchQuery(qParam);
-        // Searching globally from Hero Search clears strict category type if desired
-        if (!tParam) setType('');
-      }
-      if (pParam) setPurpose(pParam);
-      if (tParam) setType(tParam);
-      if (phParam) setPhase(phParam);
-      if (bParam) setBlock(bParam);
-      if (sParam) setAreaSize(sParam);
-      if (budParam) setBudgetPreset(budParam);
-      if (catParam) {
-        setType('');
-        const matchLocal = categories.find((c) => c.slug === catParam || c.id === catParam);
-        if (matchLocal) {
-          setCategoryId(matchLocal.id);
-        } else {
-          getCategories().then((cats) => {
-            const found = cats.find((c) => c.slug === catParam || c.id === catParam);
-            if (found) setCategoryId(found.id);
-          });
-        }
-      }
-    }
-    setUrlHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (categories.length > 0 && subcategories.length > 0 && settings) return;
-    Promise.all([getCategories(), getSubcategories(), getSiteSettings()]).then(
-      ([cats, subs, sett]) => {
-        if (cats.length > 0) setCategories((prev) => (JSON.stringify(prev) === JSON.stringify(cats) ? prev : cats));
-        if (subs.length > 0) setSubcategories((prev) => (JSON.stringify(prev) === JSON.stringify(subs) ? prev : subs));
-        if (sett) setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(sett) ? prev : sett));
-      }
-    );
-  }, []);
-
-  const priceBounds = useMemo(() => {
-    switch (budgetPreset) {
-      case 'under-70k':
-        return { minPrice: 0, maxPrice: 70000 };
-      case '70k-120k':
-        return { minPrice: 70000, maxPrice: 120000 };
-      case '120k-200k':
-        return { minPrice: 120000, maxPrice: 200000 };
-      case 'above-200k':
-        return { minPrice: 200000, maxPrice: 0 };
-      case 'under-50l':
-        return { minPrice: 0, maxPrice: 5000000 };
-      case '50l-1cr':
-        return { minPrice: 5000000, maxPrice: 10000000 };
-      case '1cr-3cr':
-        return { minPrice: 10000000, maxPrice: 30000000 };
-      case 'above-3cr':
-        return { minPrice: 30000000, maxPrice: 0 };
-      default:
-        return { minPrice: 0, maxPrice: 0 };
-    }
-  }, [budgetPreset]);
-
-  const fetchList = async (targetPage = page, silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await getProperties({
-        purpose: purpose || undefined,
-        type: type || undefined,
-        society_phase: phase || undefined,
-        block_name: block || undefined,
-        category_id: categoryId || undefined,
-        subcategory_id: subcategoryId || undefined,
-        area_size: areaSize ? Number(areaSize) : undefined,
-        minPrice: priceBounds.minPrice || undefined,
-        maxPrice: priceBounds.maxPrice || undefined,
-        searchQuery: searchQuery || undefined,
-        is_flash_deal: flashOnly ? true : undefined,
-        page: targetPage,
-        limit: PAGE_SIZE,
-      });
-      setProperties((prev) => (JSON.stringify(prev) === JSON.stringify(res.data) ? prev : res.data));
-      setTotal(res.total);
-      setTotalPages(res.totalPages);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!urlHydrated) return;
-    const isInitialDefaultState =
-      Boolean(initialResult) &&
-      page === 1 &&
-      purpose === defaultPurpose &&
-      type === defaultType &&
-      phase === defaultPhase &&
-      block === defaultBlock &&
-      !categoryId &&
-      !subcategoryId &&
-      !areaSize &&
-      !budgetPreset &&
-      !searchQuery &&
-      flashOnly === defaultFlashOnly;
-    if (isInitialDefaultState) return;
-    fetchList(page, false);
-  }, [urlHydrated, page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly, searchQuery]);
-
-  useEffect(() => {
-    const sync = () => fetchList(page, true);
-    const syncCats = () => {
-      getCategories().then((cats) => setCategories(cats));
-      getSubcategories().then((subs) => setSubcategories(subs));
-    };
-    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
-    window.addEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
-    return () => {
-      window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
-      window.removeEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
-    };
-  }, [page]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPage(1);
-    fetchList(1);
-  };
-
-  const handleReset = () => {
-    setPurpose(defaultPurpose);
-    setType(defaultType);
-    setPhase(defaultPhase);
-    setBlock(defaultBlock);
-    setCategoryId('');
-    setSubcategoryId('');
-    setAreaSize('');
-    setBudgetPreset('');
-    setSearchQuery('');
-    setFlashOnly(defaultFlashOnly);
-    setPage(1);
-  };
-
-  const visibleSubcategories = useMemo(() => {
-    if (!categoryId) return subcategories;
-    return subcategories.filter((s) => s.category_id === categoryId);
-  }, [categoryId, subcategories]);
-
-  const FilterControls = () => (
+function FilterControls({
+  purpose,
+  setPurpose,
+  categoryId,
+  setCategoryId,
+  subcategoryId,
+  setSubcategoryId,
+  setType,
+  categories,
+  visibleSubcategories,
+  areaSize,
+  setAreaSize,
+  phase,
+  setPhase,
+  block,
+  setBlock,
+  budgetPreset,
+  setBudgetPreset,
+  setPage,
+  onReset,
+}: FilterControlsProps) {
+  return (
     <div className="space-y-4">
       <div>
         <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
@@ -473,14 +318,245 @@ export default function PropertyListContent({
 
       <button
         type="button"
-        onClick={handleReset}
-        className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-stoneCream-200 text-xs font-bold text-slate-600 hover:bg-stoneCream-100"
+        onClick={onReset}
+        className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-stoneCream-200 text-xs font-bold text-slate-600 hover:bg-stoneCream-100"
       >
         <RotateCcw className="w-3.5 h-3.5" />
         <span>Reset All Filters</span>
       </button>
     </div>
   );
+}
+
+export default function PropertyListContent({
+  title,
+  subtitle,
+  defaultPurpose = '',
+  defaultType = '',
+  defaultFlashOnly = false,
+  defaultPhase = '',
+  defaultBlock = '',
+  initialResult,
+  initialCategories,
+  initialSubcategories,
+  initialSettings = null,
+  seoContent,
+}: PropertyListContentProps) {
+  const [properties, setProperties] = useState<Property[]>(initialResult?.data || []);
+  const [total, setTotal] = useState(initialResult?.total || 0);
+  const [totalPages, setTotalPages] = useState(initialResult?.totalPages || 1);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(!initialResult);
+
+  const [categories, setCategories] = useState<Category[]>(initialCategories || []);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>(initialSubcategories || []);
+  const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
+
+  // Filter States
+  const [purpose, setPurpose] = useState<string>(defaultPurpose);
+  const [type, setType] = useState<string>(defaultType);
+  const [phase, setPhase] = useState<string>(defaultPhase);
+  const [block, setBlock] = useState<string>(defaultBlock);
+  const [categoryId, setCategoryId] = useState<string>('');
+  const [subcategoryId, setSubcategoryId] = useState<string>('');
+  const [areaSize, setAreaSize] = useState<string>('');
+  const [budgetPreset, setBudgetPreset] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [flashOnly, setFlashOnly] = useState<boolean>(defaultFlashOnly);
+
+  // Mobile Filter Drawer (pure button selection; closes only on Done)
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Hydrate initial URL query params once on mount
+  const [urlHydrated, setUrlHydrated] = useState(false);
+  const hasInteractedRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = sp.get('q');
+      const pParam = sp.get('purpose');
+      const tParam = sp.get('type');
+      const phParam = sp.get('phase');
+      const bParam = sp.get('block');
+      const sParam = sp.get('size');
+      const catParam = sp.get('category');
+      const budParam = sp.get('budget');
+      if (qParam || pParam || tParam || phParam || bParam || sParam || catParam || budParam) {
+        hasInteractedRef.current = true;
+      }
+      if (qParam) {
+        setSearchQuery(qParam);
+        if (!tParam) setType('');
+      }
+      if (pParam) setPurpose(pParam);
+      if (tParam) setType(tParam);
+      if (phParam) setPhase(phParam);
+      if (bParam) setBlock(bParam);
+      if (sParam) setAreaSize(sParam);
+      if (budParam) setBudgetPreset(budParam);
+      if (catParam) {
+        setType('');
+        const matchLocal = categories.find((c) => c.slug === catParam || c.id === catParam);
+        if (matchLocal) {
+          setCategoryId(matchLocal.id);
+        } else {
+          getCategories().then((cats) => {
+            const found = cats.find((c) => c.slug === catParam || c.id === catParam);
+            if (found) setCategoryId(found.id);
+          });
+        }
+      }
+    }
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (categories.length > 0 && subcategories.length > 0 && settings) return;
+    Promise.all([getCategories(), getSubcategories(), getSiteSettings()]).then(
+      ([cats, subs, sett]) => {
+        if (cats.length > 0) setCategories((prev) => (JSON.stringify(prev) === JSON.stringify(cats) ? prev : cats));
+        if (subs.length > 0) setSubcategories((prev) => (JSON.stringify(prev) === JSON.stringify(subs) ? prev : subs));
+        if (sett) setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(sett) ? prev : sett));
+      }
+    );
+  }, []);
+
+  const priceBounds = useMemo(() => {
+    switch (budgetPreset) {
+      case 'under-70k':
+        return { minPrice: 0, maxPrice: 70000 };
+      case '70k-120k':
+        return { minPrice: 70000, maxPrice: 120000 };
+      case '120k-200k':
+        return { minPrice: 120000, maxPrice: 200000 };
+      case 'above-200k':
+        return { minPrice: 200000, maxPrice: 0 };
+      case 'under-50l':
+        return { minPrice: 0, maxPrice: 5000000 };
+      case '50l-1cr':
+        return { minPrice: 5000000, maxPrice: 10000000 };
+      case '1cr-3cr':
+        return { minPrice: 10000000, maxPrice: 30000000 };
+      case 'above-3cr':
+        return { minPrice: 30000000, maxPrice: 0 };
+      default:
+        return { minPrice: 0, maxPrice: 0 };
+    }
+  }, [budgetPreset]);
+
+  const fetchList = async (targetPage = page, silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await getProperties({
+        purpose: purpose || undefined,
+        type: type || undefined,
+        society_phase: phase || undefined,
+        block_name: block || undefined,
+        category_id: categoryId || undefined,
+        subcategory_id: subcategoryId || undefined,
+        area_size: areaSize ? Number(areaSize) : undefined,
+        minPrice: priceBounds.minPrice || undefined,
+        maxPrice: priceBounds.maxPrice || undefined,
+        searchQuery: searchQuery || undefined,
+        is_flash_deal: flashOnly ? true : undefined,
+        page: targetPage,
+        limit: PAGE_SIZE,
+      });
+      setProperties((prev) => (JSON.stringify(prev) === JSON.stringify(res.data) ? prev : res.data));
+      setTotal(res.total);
+      setTotalPages(res.totalPages);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    const isInitialDefaultState =
+      Boolean(initialResult) &&
+      !hasInteractedRef.current &&
+      page === 1 &&
+      purpose === defaultPurpose &&
+      type === defaultType &&
+      phase === defaultPhase &&
+      block === defaultBlock &&
+      !categoryId &&
+      !subcategoryId &&
+      !areaSize &&
+      !budgetPreset &&
+      !searchQuery &&
+      flashOnly === defaultFlashOnly;
+    if (isInitialDefaultState) return;
+    hasInteractedRef.current = true;
+    fetchList(page, false);
+  }, [urlHydrated, page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly, searchQuery]);
+
+  useEffect(() => {
+    const sync = () => fetchList(page, true);
+    const syncCats = () => {
+      getCategories().then((cats) => setCategories(cats));
+      getSubcategories().then((subs) => setSubcategories(subs));
+    };
+    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+    window.addEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+    return () => {
+      window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
+      window.removeEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+    };
+  }, [page]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    hasInteractedRef.current = true;
+    setPage(1);
+    fetchList(1);
+  };
+
+  const handleReset = () => {
+    hasInteractedRef.current = true;
+    setPurpose(defaultPurpose);
+    setType(defaultType);
+    setPhase(defaultPhase);
+    setBlock(defaultBlock);
+    setCategoryId('');
+    setSubcategoryId('');
+    setAreaSize('');
+    setBudgetPreset('');
+    setSearchQuery('');
+    setFlashOnly(defaultFlashOnly);
+    setPage(1);
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
+  const visibleSubcategories = useMemo(() => {
+    if (!categoryId) return subcategories;
+    return subcategories.filter((s) => s.category_id === categoryId);
+  }, [categoryId, subcategories]);
+
+  const filterControlProps: FilterControlsProps = {
+    purpose,
+    setPurpose: (v) => { hasInteractedRef.current = true; setPurpose(v); },
+    categoryId,
+    setCategoryId: (v) => { hasInteractedRef.current = true; setCategoryId(v); },
+    subcategoryId,
+    setSubcategoryId: (v) => { hasInteractedRef.current = true; setSubcategoryId(v); },
+    setType: (v) => { hasInteractedRef.current = true; setType(v); },
+    categories,
+    visibleSubcategories,
+    areaSize,
+    setAreaSize: (v) => { hasInteractedRef.current = true; setAreaSize(v); },
+    phase,
+    setPhase: (v) => { hasInteractedRef.current = true; setPhase(v); },
+    block,
+    setBlock: (v) => { hasInteractedRef.current = true; setBlock(v); },
+    budgetPreset,
+    setBudgetPreset: (v) => { hasInteractedRef.current = true; setBudgetPreset(v); },
+    setPage,
+    onReset: handleReset,
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
@@ -555,7 +631,7 @@ export default function PropertyListContent({
             <SlidersHorizontal className="w-4 h-4 text-brassGold-600" />
             <span>Filter Inventory</span>
           </h2>
-          <FilterControls />
+          <FilterControls {...filterControlProps} />
         </aside>
 
         {/* Results Grid (Strictly 8 per page + Numbered Pagination) */}
@@ -725,7 +801,7 @@ export default function PropertyListContent({
               </button>
             </div>
             <div className="p-4 overflow-y-auto flex-1">
-              <FilterControls />
+              <FilterControls {...filterControlProps} />
             </div>
             <div className="p-4 border-t border-stoneCream-200 bg-stoneCream-50">
               <button

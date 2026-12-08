@@ -130,6 +130,31 @@ export default function PropertyDetailClient({
     return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, onUpdated);
   }, [slug]);
 
+  useEffect(() => {
+    if (!exportMode || !property) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        if (cancelled || !flyerRef.current) return;
+        if (exportMode === 'flyer') {
+          await saveFlyerImage(flyerRef.current, `${property.slug}-flyer.png`);
+        } else {
+          const pages = [flyerRef.current, ...galleryRefs.current.filter((el): el is HTMLDivElement => Boolean(el))];
+          await shareMultiPageFlyerPdf(pages, property, window.location.href);
+        }
+      } finally {
+        if (!cancelled) {
+          setExportMode(null);
+          setExportingFlyer(false);
+        }
+      }
+    }, 80);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [exportMode, property]);
+
   const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -233,31 +258,6 @@ export default function PropertyDetailClient({
     setExportingFlyer(true);
     setExportMode('pdf');
   };
-
-  useEffect(() => {
-    if (!exportMode || !property) return;
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      try {
-        if (cancelled || !flyerRef.current) return;
-        if (exportMode === 'flyer') {
-          await saveFlyerImage(flyerRef.current, `${property.slug}-flyer.png`);
-        } else {
-          const pages = [flyerRef.current, ...galleryRefs.current.filter((el): el is HTMLDivElement => Boolean(el))];
-          await shareMultiPageFlyerPdf(pages, property, window.location.href);
-        }
-      } finally {
-        if (!cancelled) {
-          setExportMode(null);
-          setExportingFlyer(false);
-        }
-      }
-    }, 80);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [exportMode, property]);
 
   const hubLink = getHubForProperty(property);
   const guideLink = getGuideForProperty(property);

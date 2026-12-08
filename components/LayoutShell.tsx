@@ -7,6 +7,7 @@ import Header from './Header';
 import Footer from './Footer';
 import MobileBottomNav from './MobileBottomNav';
 import WhatsAppFloatingButton from './WhatsAppFloatingButton';
+import WhatsAppWelcomePopup from './WhatsAppWelcomePopup';
 import ScrollToTop from './ScrollToTop';
 import { getSiteSettings, DB_EVENTS, invalidateCatalogMemoryCache } from '@/lib/db';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
@@ -56,10 +57,11 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  const gaId =
+  const rawGaId =
     settings?.ga_measurement_id?.trim() ||
     process.env.NEXT_PUBLIC_GA_ID ||
     BUSINESS_IDENTITY.gaMeasurementId;
+  const gaId = /^(G|AW|UA|GT)-[A-Z0-9-]+$/i.test(rawGaId) ? rawGaId : '';
 
   useEffect(() => {
     if (isAdmin || !gaId || typeof window === 'undefined') return;
@@ -83,11 +85,11 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       {gaId && (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
             strategy="afterInteractive"
           />
           <Script id="ga4-init" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(gaId)});`}
           </Script>
         </>
       )}
@@ -102,6 +104,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       </main>
       <Footer settings={settings} />
       <WhatsAppFloatingButton settings={settings} hidden={mobileMenuOpen} />
+      <WhatsAppWelcomePopup settings={settings} />
       <MobileBottomNav settings={settings} hidden={mobileMenuOpen} />
     </div>
   );

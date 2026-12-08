@@ -264,6 +264,11 @@ async function setup() {
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS public.admin_login_attempts (
+      id BIGSERIAL PRIMARY KEY,
+      attempted_at TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
 
   console.log('2. Creating performance indexes...');
@@ -315,6 +320,7 @@ async function setup() {
     ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
     ALTER TABLE public.property_analytics ENABLE ROW LEVEL SECURITY;
     ALTER TABLE public.admin_sessions ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.admin_login_attempts ENABLE ROW LEVEL SECURITY;
 
     DROP POLICY IF EXISTS "Public read categories" ON public.categories;
     CREATE POLICY "Public read categories" ON public.categories FOR SELECT USING (true);
@@ -332,10 +338,10 @@ async function setup() {
     CREATE POLICY "Public read active banners" ON public.hero_banners FOR SELECT USING (is_active = true);
 
     DROP POLICY IF EXISTS "Public insert inquiries" ON public.inquiries;
-    CREATE POLICY "Public insert inquiries" ON public.inquiries FOR INSERT WITH CHECK (true);
+    CREATE POLICY "Public insert inquiries" ON public.inquiries FOR INSERT WITH CHECK (length(trim(coalesce(name, ''))) > 0 AND length(trim(coalesce(phone, ''))) > 0);
 
     DROP POLICY IF EXISTS "Public insert alerts" ON public.property_alerts;
-    CREATE POLICY "Public insert alerts" ON public.property_alerts FOR INSERT WITH CHECK (true);
+    CREATE POLICY "Public insert alerts" ON public.property_alerts FOR INSERT WITH CHECK (length(trim(coalesce(name, ''))) > 0 AND length(trim(coalesce(phone, ''))) > 0);
 
     DROP POLICY IF EXISTS "Public read site settings" ON public.site_settings;
     CREATE POLICY "Public read site settings" ON public.site_settings FOR SELECT USING (id = 'default');
@@ -350,23 +356,76 @@ async function setup() {
     RETURNS JSONB
     LANGUAGE plpgsql
     SECURITY DEFINER
-    SET search_path = public
+    SET search_path = public, extensions
     AS $$
     DECLARE
       v_stored TEXT;
       v_token TEXT;
+      v_recent_failures INT;
+      v_pin_ok BOOLEAN := false;
     BEGIN
-      SELECT admin_pin INTO v_stored FROM public.site_settings WHERE id = 'default' LIMIT 1;
-      IF v_stored IS NULL OR trim(coalesce(p_pin, '')) <> trim(v_stored) THEN
-        RETURN jsonb_build_object('valid', false, 'token', NULL);
+      DELETE FROM public.admin_login_attempts WHERE attempted_at < NOW() - INTERVAL '15 minutes';
+      SELECT count(*)::int INTO v_recent_failures FROM public.admin_login_attempts;
+      IF v_recent_failures >= 8 THEN
+        RETURN jsonb_build_object('valid', false, 'token', NULL, 'locked', true);
       END IF;
 
+      SELECT admin_pin INTO v_stored FROM public.site_settings WHERE id = 'default' LIMIT 1;
+      IF v_stored IS NOT NULL AND coalesce(trim(p_pin), '') <> '' THEN
+        IF v_stored LIKE '$2%' THEN
+          v_pin_ok := (extensions.crypt(trim(p_pin), v_stored) = v_stored);
+        ELSE
+          v_pin_ok := (trim(p_pin) = trim(v_stored));
+        END IF;
+      END IF;
+
+      IF NOT v_pin_ok THEN
+        INSERT INTO public.admin_login_attempts DEFAULT VALUES;
+        RETURN jsonb_build_object('valid', false, 'token', NULL, 'locked', false);
+      END IF;
+
+      DELETE FROM public.admin_login_attempts WHERE true;
       DELETE FROM public.admin_sessions WHERE expires_at < NOW();
-      v_token := md5(random()::text || clock_timestamp()::text || v_stored);
+      v_token := encode(extensions.gen_random_bytes(32), 'hex');
       INSERT INTO public.admin_sessions (token, expires_at)
       VALUES (v_token, NOW() + INTERVAL '24 hours');
 
-      RETURN jsonb_build_object('valid', true, 'token', v_token);
+      RETURN jsonb_build_object('valid', true, 'token', v_token, 'locked', false);
+    END;
+    $$;
+
+    CREATE OR REPLACE FUNCTION public.admin_logout(p_token TEXT)
+    RETURNS BOOLEAN
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = public
+    AS $$
+    BEGIN
+      IF coalesce(trim(p_token), '') = '' THEN
+        RETURN false;
+      END IF;
+      DELETE FROM public.admin_sessions WHERE token = trim(p_token);
+      RETURN true;
+    END;
+    $$;
+
+    CREATE OR REPLACE FUNCTION public.is_admin_request()
+    RETURNS BOOLEAN
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = public
+    AS $$
+    DECLARE
+      v_hdrs TEXT := current_setting('request.headers', true);
+      v_tok TEXT;
+    BEGIN
+      IF v_hdrs IS NULL OR v_hdrs = '' THEN
+        RETURN false;
+      END IF;
+      v_tok := (v_hdrs::jsonb)->>'x-admin-token';
+      RETURN public.validate_admin_token(v_tok);
+    EXCEPTION WHEN OTHERS THEN
+      RETURN false;
     END;
     $$;
 
@@ -439,7 +498,7 @@ async function setup() {
         RAISE EXCEPTION 'Unauthorized session';
       END IF;
 
-      v_id := coalesce(nullif(p_data->>'id', ''), 'prop-' || extract(epoch from now())::bigint::text);
+      v_id := coalesce(nullif(p_data->>'id', ''), 'prop-' || extract(epoch from now())::bigint::text || '-' || floor(random()*10000)::int::text);
 
       -- If this property is marked as Featured of the Week, unset others cleanly
       IF coalesce((p_data->>'is_week_featured')::boolean, false) = true THEN
@@ -560,7 +619,7 @@ async function setup() {
       v_res JSONB;
     BEGIN
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
-      v_id := coalesce(nullif(p_data->>'id', ''), 'cat-' || extract(epoch from now())::bigint::text);
+      v_id := coalesce(nullif(p_data->>'id', ''), 'cat-' || extract(epoch from now())::bigint::text || '-' || floor(random()*10000)::int::text);
       INSERT INTO public.categories (id, name, slug, image_url, show_in_top_categories, sort_order)
       VALUES (
         v_id,
@@ -607,7 +666,7 @@ async function setup() {
       v_res JSONB;
     BEGIN
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
-      v_id := coalesce(nullif(p_data->>'id', ''), 'sub-' || extract(epoch from now())::bigint::text);
+      v_id := coalesce(nullif(p_data->>'id', ''), 'sub-' || extract(epoch from now())::bigint::text || '-' || floor(random()*10000)::int::text);
       INSERT INTO public.subcategories (id, category_id, parent_subcategory_id, name, slug, sort_order)
       VALUES (
         v_id,
@@ -653,7 +712,7 @@ async function setup() {
       v_res JSONB;
     BEGIN
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
-      v_id := coalesce(nullif(p_data->>'id', ''), 'banner-' || extract(epoch from now())::bigint::text);
+      v_id := coalesce(nullif(p_data->>'id', ''), 'banner-' || extract(epoch from now())::bigint::text || '-' || floor(random()*10000)::int::text);
       INSERT INTO public.hero_banners (id, image_url, mobile_image_url, is_active, sort_order)
       VALUES (
         v_id,
@@ -699,7 +758,7 @@ async function setup() {
       v_res JSONB;
     BEGIN
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
-      v_id := coalesce(nullif(p_data->>'id', ''), 'soc-' || extract(epoch from now())::bigint::text);
+      v_id := coalesce(nullif(p_data->>'id', ''), 'soc-' || extract(epoch from now())::bigint::text || '-' || floor(random()*10000)::int::text);
       INSERT INTO public.societies (
         id, name, slug, city, location, description, image_url,
         master_plan_pdf_url, master_plan_image_url, is_featured, is_active
@@ -794,7 +853,7 @@ async function setup() {
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
       SELECT coalesce(jsonb_agg(jsonb_build_object('listing_data', listing_data, 'payment_proof_url', payment_proof_url)), '[]'::jsonb)
       INTO v_deleted FROM public.inquiries;
-      DELETE FROM public.inquiries;
+      DELETE FROM public.inquiries WHERE true;
       RETURN v_deleted;
     END;
     $$;
@@ -879,7 +938,7 @@ async function setup() {
     RETURNS JSONB
     LANGUAGE plpgsql
     SECURITY DEFINER
-    SET search_path = public
+    SET search_path = public, extensions
     AS $$
     DECLARE
       v_res JSONB;
@@ -907,7 +966,7 @@ async function setup() {
         ga_measurement_id = coalesce(p_data->>'ga_measurement_id', ga_measurement_id),
         gsc_verification_code = coalesce(p_data->>'gsc_verification_code', gsc_verification_code),
         admin_pin = CASE
-          WHEN coalesce(trim(p_data->>'new_admin_pin'), '') <> '' THEN trim(p_data->>'new_admin_pin')
+          WHEN coalesce(trim(p_data->>'new_admin_pin'), '') <> '' THEN extensions.crypt(trim(p_data->>'new_admin_pin'), extensions.gen_salt('bf'))
           ELSE admin_pin
         END,
         updated_at = NOW()
@@ -986,12 +1045,13 @@ async function setup() {
     AS $$
     BEGIN
       IF NOT public.validate_admin_token(p_token) THEN RAISE EXCEPTION 'Unauthorized'; END IF;
-      DELETE FROM public.property_analytics;
+      DELETE FROM public.property_analytics WHERE true;
       RETURN true;
     END;
     $$;
 
     GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;
+    REVOKE EXECUTE ON FUNCTION public.clean_old_analytics() FROM PUBLIC, anon, authenticated;
   `);
 
   console.log('5. Enabling Realtime replication on public content tables...');
@@ -1008,14 +1068,14 @@ async function setup() {
   console.log('6. Creating Storage Buckets & Policies...');
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   for (const bucketSpec of [
-    { name: 'property-images', allowedMimeTypes: ['image/webp', 'image/jpeg', 'image/png'], limit: 3145728 },
-    { name: 'master-plans', allowedMimeTypes: ['application/pdf', 'image/webp', 'image/png'], limit: 52428800 },
-    { name: 'payment-proofs', allowedMimeTypes: ['image/webp', 'image/jpeg', 'image/png'], limit: 3145728 },
+    { name: 'property-images', public: true, allowedMimeTypes: ['image/webp', 'image/jpeg', 'image/png'], limit: 3145728 },
+    { name: 'master-plans', public: true, allowedMimeTypes: ['application/pdf', 'image/webp', 'image/png'], limit: 52428800 },
+    { name: 'payment-proofs', public: false, allowedMimeTypes: ['image/webp', 'image/jpeg', 'image/png'], limit: 3145728 },
   ]) {
     const { data: buckets } = await sb.storage.listBuckets();
     if (!buckets?.some((b) => b.name === bucketSpec.name)) {
       const { error } = await sb.storage.createBucket(bucketSpec.name, {
-        public: true,
+        public: bucketSpec.public,
         fileSizeLimit: bucketSpec.limit,
         allowedMimeTypes: bucketSpec.allowedMimeTypes,
       });
@@ -1024,23 +1084,33 @@ async function setup() {
     }
   }
 
-  // Storage RLS policies for seamless client upload/read/delete across property-images, master-plans, payment-proofs
+  // Storage RLS policies: public read for property-images/master-plans; payment-proofs insert-only for anon; admin token required for admin writes/deletes/proof viewing
   await client.query(`
     DROP POLICY IF EXISTS "Public read storage objects" ON storage.objects;
     CREATE POLICY "Public read storage objects" ON storage.objects
-      FOR SELECT USING (bucket_id IN ('property-images', 'master-plans', 'payment-proofs'));
+      FOR SELECT USING (
+        bucket_id IN ('property-images', 'master-plans')
+        OR (bucket_id = 'payment-proofs' AND public.is_admin_request())
+      );
 
     DROP POLICY IF EXISTS "Allow upload storage objects" ON storage.objects;
     CREATE POLICY "Allow upload storage objects" ON storage.objects
-      FOR INSERT WITH CHECK (bucket_id IN ('property-images', 'master-plans', 'payment-proofs'));
+      FOR INSERT WITH CHECK (
+        (bucket_id IN ('property-images', 'master-plans') AND public.is_admin_request())
+        OR (bucket_id = 'payment-proofs')
+      );
 
     DROP POLICY IF EXISTS "Allow update storage objects" ON storage.objects;
     CREATE POLICY "Allow update storage objects" ON storage.objects
-      FOR UPDATE USING (bucket_id IN ('property-images', 'master-plans', 'payment-proofs'));
+      FOR UPDATE USING (
+        bucket_id IN ('property-images', 'master-plans', 'payment-proofs') AND public.is_admin_request()
+      );
 
     DROP POLICY IF EXISTS "Allow delete storage objects" ON storage.objects;
     CREATE POLICY "Allow delete storage objects" ON storage.objects
-      FOR DELETE USING (bucket_id IN ('property-images', 'master-plans', 'payment-proofs'));
+      FOR DELETE USING (
+        bucket_id IN ('property-images', 'master-plans', 'payment-proofs') AND public.is_admin_request()
+      );
   `);
 
   console.log('7. Seeding Property Bank initial data...');

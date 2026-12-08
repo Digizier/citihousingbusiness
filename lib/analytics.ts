@@ -46,14 +46,20 @@ export async function trackEvent(
   } catch {}
 }
 
-export async function getAnalyticsData(filterRange: 'today' | 'week' | 'month' = 'month'): Promise<AnalyticsSummary> {
-  const now = new Date();
-  const currentMonth = now.toISOString().slice(0, 7);
-  const todayStr = now.toISOString().split('T')[0];
+function getKarachiDateStr(offsetDays = 0): string {
+  const d = new Date(Date.now() + offsetDays * 86_400_000);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
 
-  try {
-    await dbClient.rpc('clean_old_analytics');
-  } catch {}
+export async function getAnalyticsData(filterRange: 'today' | 'week' | 'month' = 'month'): Promise<AnalyticsSummary> {
+  const todayStr = getKarachiDateStr(0);
+  const currentMonth = todayStr.slice(0, 7);
+  const [yr, mo] = currentMonth.split('-').map(Number);
 
   try {
     let query = dbClient
@@ -64,7 +70,7 @@ export async function getAnalyticsData(filterRange: 'today' | 'week' | 'month' =
     if (filterRange === 'today') {
       query = query.eq('date', todayStr);
     } else if (filterRange === 'week') {
-      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const sevenDaysAgo = getKarachiDateStr(-7);
       query = query.gte('date', sevenDaysAgo);
     }
 
@@ -76,7 +82,7 @@ export async function getAnalyticsData(filterRange: 'today' | 'week' | 'month' =
     let totalWhatsApp = 0;
     let totalCalls = 0;
 
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const daysInMonth = new Date(yr, mo, 0).getDate();
     const dailyMap: Record<number, { day: number; views: number; whatsapp: number; calls: number; date: string }> = {};
     for (let d = 1; d <= daysInMonth; d++) {
       dailyMap[d] = { day: d, date: `${currentMonth}-${String(d).padStart(2, '0')}`, views: 0, whatsapp: 0, calls: 0 };

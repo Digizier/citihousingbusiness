@@ -31,6 +31,8 @@ const DB_ENDPOINT = getValidUrl(process.env.NEXT_PUBLIC_SUPABASE_URL, DEFAULT_PR
 const DB_PUBLIC_KEY = getValidKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, DEFAULT_ANON_KEY);
 
 let singletonClient: SupabaseClient | null = null;
+let cachedAdminToken = '';
+let adminClient: SupabaseClient | null = null;
 
 export function getCloudClient(): SupabaseClient {
   if (!singletonClient) {
@@ -47,6 +49,30 @@ export function getCloudClient(): SupabaseClient {
     });
   }
   return singletonClient;
+}
+
+/**
+ * Returns a Supabase client carrying the active admin session token header
+ * so Storage RLS policies can authorize admin uploads, deletes, and signed URLs.
+ */
+export function getAdminStorageClient(token: string): SupabaseClient {
+  if (!token) return getCloudClient();
+  if (!adminClient || cachedAdminToken !== token) {
+    cachedAdminToken = token;
+    adminClient = createClient(DB_ENDPOINT, DB_PUBLIC_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+      global: {
+        headers: {
+          'x-application-name': 'citihousingbusiness',
+          'x-admin-token': token,
+        },
+      },
+    });
+  }
+  return adminClient;
 }
 
 export const dbClient = getCloudClient();

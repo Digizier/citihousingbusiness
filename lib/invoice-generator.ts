@@ -2,6 +2,15 @@ import { Inquiry, SiteSettings } from './types';
 import { BUSINESS_IDENTITY } from './constants';
 import { formatPKRPrice } from './utils';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | null): string {
   const d = inquiry.listing_data || {};
   const isSubmission =
@@ -9,35 +18,56 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
     Boolean(inquiry.listing_data) ||
     Boolean(inquiry.message?.startsWith('[PROPERTY SUBMISSION]'));
 
-  const siteName = settings?.site_name || BUSINESS_IDENTITY.brandName;
-  const phones = settings?.phones || BUSINESS_IDENTITY.phoneDisplay;
-  const whatsapp = settings?.whatsapp || BUSINESS_IDENTITY.whatsappNumber;
-  const address = settings?.address || BUSINESS_IDENTITY.address;
-  const email = settings?.email || BUSINESS_IDENTITY.email;
+  const siteName = escapeHtml(settings?.site_name || BUSINESS_IDENTITY.brandName);
+  const phones = escapeHtml(settings?.phones || BUSINESS_IDENTITY.phoneDisplay);
+  const whatsapp = escapeHtml(settings?.whatsapp || BUSINESS_IDENTITY.whatsappNumber);
+  const address = escapeHtml(settings?.address || BUSINESS_IDENTITY.address);
+  const email = escapeHtml(settings?.email || BUSINESS_IDENTITY.email);
 
-  const invoiceNo = `PB-INQ-${inquiry.id.replace(/[^0-9]/g, '').slice(-6) || Date.now().toString().slice(-6)}`;
-  const dateFormatted = inquiry.created_at
-    ? new Date(inquiry.created_at).toLocaleString('en-PK', { dateStyle: 'full', timeStyle: 'short' })
-    : new Date().toLocaleString('en-PK', { dateStyle: 'full', timeStyle: 'short' });
+  const invoiceNo = escapeHtml(`PB-INQ-${inquiry.id.replace(/[^0-9]/g, '').slice(-6) || Date.now().toString().slice(-6)}`);
+  const dateFormatted = escapeHtml(
+    inquiry.created_at
+      ? new Date(inquiry.created_at).toLocaleString('en-PK', { dateStyle: 'full', timeStyle: 'short' })
+      : new Date().toLocaleString('en-PK', { dateStyle: 'full', timeStyle: 'short' })
+  );
 
-  const propertyTitle =
+  const propertyTitle = escapeHtml(
     d.title ||
-    inquiry.property_title?.replace(/^Client Listing:\s*/, '') ||
-    'Property Bank Consultation Lead';
-  const demandPrice = d.price ? `PKR ${formatPKRPrice(d.price)}` : inquiry.budget || 'Confirm Live Rate';
-  const areaSize = d.area_size
-    ? `${d.area_size} ${d.area_unit || 'Marla'}`
-    : inquiry.preferred_size || 'Flexible';
+      inquiry.property_title?.replace(/^Client Listing:\s*/, '') ||
+      'Property Bank Consultation Lead'
+  );
+  const demandPrice = escapeHtml(
+    d.price ? `PKR ${formatPKRPrice(d.price)}` : inquiry.budget || 'Confirm Live Rate'
+  );
+  const areaSize = escapeHtml(
+    d.area_size
+      ? `${d.area_size} ${d.area_unit || 'Marla'}`
+      : inquiry.preferred_size || 'Flexible'
+  );
   const purposeText = d.purpose === 'rent' ? 'For Rent (To Let)' : 'For Sale (Buy)';
-  const locationText = d.location
-    ? `${d.location}${d.city ? `, ${d.city}` : ''}`
-    : inquiry.preferred_block || 'Citi Housing Samundri Road, Faisalabad';
+  const locationText = escapeHtml(
+    d.location
+      ? `${d.location}${d.city ? `, ${d.city}` : ''}`
+      : inquiry.preferred_block || 'Citi Housing Samundri Road, Faisalabad'
+  );
 
   const cleanAmenities = Array.isArray(d.features)
     ? d.features.filter((f) => typeof f === 'string' && !f.startsWith('__'))
     : [];
-  const featuresList =
-    cleanAmenities.length > 0 ? cleanAmenities.join(' • ') : 'Standard Society Utilities & Security';
+  const featuresList = escapeHtml(
+    cleanAmenities.length > 0 ? cleanAmenities.join(' • ') : 'Standard Society Utilities & Security'
+  );
+
+  const safeDisclaimer = escapeHtml(BUSINESS_IDENTITY.disclaimer);
+  const safeStatus = escapeHtml(inquiry.status || 'NEW LEAD');
+  const safeName = escapeHtml(inquiry.name || 'Client');
+  const safePhone = escapeHtml(inquiry.phone || '');
+  const safeType = escapeHtml(inquiry.type || (isSubmission ? 'Property Submission' : 'Direct Inquiry'));
+  const safePayMethod = escapeHtml(inquiry.payment_method || '');
+  const safeCrmStage = escapeHtml(inquiry.crm_stage || inquiry.status || 'New');
+  const safeFollowUp = escapeHtml(inquiry.follow_up_date || 'Schedule at Desk');
+  const safeListingType = escapeHtml(d.type || 'Plot / Property');
+  const safeMessage = escapeHtml(inquiry.message || '');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -118,7 +148,7 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
     <div class="header-bar">
       <div>
         <div class="brand-title">${siteName}</div>
-        <div class="brand-sub">${BUSINESS_IDENTITY.disclaimer}</div>
+        <div class="brand-sub">${safeDisclaimer}</div>
         <div class="brand-meta">
           <strong>Office:</strong> ${address}<br />
           <strong>Call / WhatsApp:</strong> ${phones} (${whatsapp})<br />
@@ -126,7 +156,7 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
         </div>
       </div>
       <div class="invoice-badge-box">
-        <span class="invoice-badge">${inquiry.status || 'NEW LEAD'}</span>
+        <span class="invoice-badge">${safeStatus}</span>
         <div class="invoice-title">Client Consultation Slip</div>
         <div class="invoice-ref">Ref: ${invoiceNo}</div>
         <div class="invoice-date">${dateFormatted}</div>
@@ -135,17 +165,17 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
     <div class="grid-2">
       <div class="card">
         <div class="card-title">Client Profile</div>
-        <div class="field-row"><span class="field-label">Name:</span><span class="field-value">${inquiry.name || 'Client'}</span></div>
-        <div class="field-row"><span class="field-label">Phone:</span><span class="field-value">${inquiry.phone}</span></div>
-        <div class="field-row"><span class="field-label">Classification:</span><span class="field-value">${inquiry.type || (isSubmission ? 'Property Submission' : 'Direct Inquiry')}</span></div>
-        ${inquiry.payment_method ? `<div class="field-row"><span class="field-label">Payment Method:</span><span class="field-value">${inquiry.payment_method}</span></div>` : ''}
+        <div class="field-row"><span class="field-label">Name:</span><span class="field-value">${safeName}</span></div>
+        <div class="field-row"><span class="field-label">Phone:</span><span class="field-value">${safePhone}</span></div>
+        <div class="field-row"><span class="field-label">Classification:</span><span class="field-value">${safeType}</span></div>
+        ${safePayMethod ? `<div class="field-row"><span class="field-label">Payment Method:</span><span class="field-value">${safePayMethod}</span></div>` : ''}
       </div>
       <div class="card">
         <div class="card-title">Property Bank Desk</div>
         <div class="field-row"><span class="field-label">Principal Advisor:</span><span class="field-value">Asif Sadiq</span></div>
-        <div class="field-row"><span class="field-label">CRM Stage:</span><span class="field-value">${inquiry.crm_stage || inquiry.status || 'New'}</span></div>
-        <div class="field-row"><span class="field-label">Follow-up Date:</span><span class="field-value">${inquiry.follow_up_date || 'Schedule at Desk'}</span></div>
-        ${inquiry.payment_amount ? `<div class="field-row"><span class="field-label">Token / Amount:</span><span class="field-value">PKR ${formatPKRPrice(inquiry.payment_amount)}</span></div>` : ''}
+        <div class="field-row"><span class="field-label">CRM Stage:</span><span class="field-value">${safeCrmStage}</span></div>
+        <div class="field-row"><span class="field-label">Follow-up Date:</span><span class="field-value">${safeFollowUp}</span></div>
+        ${inquiry.payment_amount ? `<div class="field-row"><span class="field-label">Token / Amount:</span><span class="field-value">PKR ${escapeHtml(formatPKRPrice(inquiry.payment_amount))}</span></div>` : ''}
       </div>
     </div>
     <div class="table-container">
@@ -153,7 +183,7 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
         <thead><tr><th>Field</th><th>Specification</th></tr></thead>
         <tbody>
           <tr><td style="font-weight:700;width:34%;">Subject / Listing</td><td><strong>${propertyTitle}</strong></td></tr>
-          <tr><td style="font-weight:700;">Purpose & Type</td><td>${purposeText} — ${d.type || 'Plot / Property'}</td></tr>
+          <tr><td style="font-weight:700;">Purpose & Type</td><td>${purposeText} — ${safeListingType}</td></tr>
           <tr><td style="font-weight:700;">Asking / Budget</td><td style="font-weight:900;color:#0B3B2E;">${demandPrice}</td></tr>
           <tr><td style="font-weight:700;">Size</td><td>${areaSize}</td></tr>
           <tr><td style="font-weight:700;">Location / Block</td><td>${locationText}</td></tr>
@@ -161,7 +191,7 @@ export function generateInvoiceHtml(inquiry: Inquiry, settings: SiteSettings | n
         </tbody>
       </table>
     </div>
-    ${inquiry.message ? `<div class="notes-box"><div class="notes-title">Client Requirements / Notes</div><div class="notes-content">${inquiry.message}</div></div>` : ''}
+    ${safeMessage ? `<div class="notes-box"><div class="notes-title">Client Requirements / Notes</div><div class="notes-content">${safeMessage}</div></div>` : ''}
     <div class="footer-bar">
       <div>
         <div style="font-weight:700;color:#0f172a;">Property Bank Real Estate — Independent Consultancy</div>
@@ -179,13 +209,11 @@ export function downloadInquiryInvoice(inquiry: Inquiry, settings: SiteSettings 
   try {
     const win = window.open('', '_blank', 'width=900,height=800');
     if (win) {
+      win.opener = null;
       win.document.open();
       win.document.write(html);
       win.document.close();
-      setTimeout(() => {
-        win.focus();
-        win.print();
-      }, 400);
+      win.focus();
       return;
     }
   } catch {}

@@ -37,6 +37,7 @@ import {
   verifyAdminPassword,
   checkAdminSessionValid,
   setAdminSessionToken,
+  adminLogout,
   adminLoadDashboardBundle,
   adminSaveProperty,
   adminDeleteProperty,
@@ -53,6 +54,7 @@ import {
   adminClearAllInquiries,
   adminDeleteAlert,
   adminSaveSiteSettings,
+  getAdminPaymentProofSignedUrl,
   exportPropertiesToCsv,
 } from '@/lib/db';
 import { uploadWebpImageToBucket, uploadPdfToStorage } from '@/lib/image-compressor';
@@ -92,7 +94,7 @@ export default function AdminPage() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState(false);
+  const [loginError, setLoginError] = useState<string | false>(false);
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
@@ -231,16 +233,18 @@ export default function AdminPage() {
         setIsAuthenticated(true);
         setPasswordInput('');
         showToast('Control Center Unlocked');
+      } else if (res.locked) {
+        setLoginError('Too many failed attempts. Please wait 15 minutes before trying again.');
       } else {
-        setLoginError(true);
+        setLoginError('Invalid administrative password. Please re-enter.');
       }
     } finally {
       setLoggingIn(false);
     }
   };
 
-  const handleLogout = () => {
-    setAdminSessionToken('');
+  const handleLogout = async () => {
+    await adminLogout();
     setIsAuthenticated(false);
   };
 
@@ -316,6 +320,7 @@ export default function AdminPage() {
     } catch (err: any) {
       showToast(err.message || 'Upload failed', 'error');
     } finally {
+      e.target.value = '';
       setUploadingPropImg(false);
     }
   };
@@ -351,13 +356,13 @@ export default function AdminPage() {
     setCustomSpecs([]);
     setEditingProperty({
       title: `${plot.size_value} ${plot.size_unit} Plot in ${plot.block} — ${plot.society_phase}`,
-      slug: '',
+      slug: `${slugify(`${plot.size_value}-${plot.size_unit}-${plot.block}-plot-${plot.plot_number}`)}-${Date.now().toString().slice(-4)}`,
       purpose: plot.category === 'Rental' ? 'rent' : 'buy',
       type: plot.category.includes('House') ? 'Homes' : plot.category.includes('Commercial') ? 'Commercial' : 'Plots',
       category_id: categories[0]?.id || 'cat-plots',
       society_phase: plot.society_phase,
       block_name: plot.block,
-      plot_number: plot.plot_number,
+      plot_number: plot.plot_number.replace(/^#+/, ''),
       price: plot.demand_price,
       city: 'Faisalabad',
       location: `${plot.block}, ${plot.society_phase}, Faisalabad`,
@@ -421,7 +426,7 @@ export default function AdminPage() {
             </div>
             {loginError && (
               <p className="text-xs text-red-400 font-semibold">
-                Invalid administrative password. Please re-enter.
+                {loginError}
               </p>
             )}
             <button
@@ -450,9 +455,9 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-slate-950 text-slate-100 flex flex-col md:flex-row">
-      {/* Toast */}
+      {/* Toast (bottom-right so it never covers Sync Now or modal close buttons) */}
       {toast && (
-        <div className={`fixed top-4 right-4 z-[60] px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2 shadow-2xl border ${
+        <div className={`fixed bottom-5 right-5 z-[70] px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2 shadow-2xl border ${
           toast.type === 'success' ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-red-950 text-red-300 border-red-700'
         }`}>
           {toast.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
@@ -474,8 +479,13 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={async () => {
-                  await deleteConfirm.onConfirm();
-                  setDeleteConfirm((p) => ({ ...p, isOpen: false }));
+                  try {
+                    await deleteConfirm.onConfirm();
+                  } catch (err: any) {
+                    showToast(err.message || 'Delete failed', 'error');
+                  } finally {
+                    setDeleteConfirm((p) => ({ ...p, isOpen: false }));
+                  }
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-red-600 text-xs font-bold text-white"
               >
@@ -536,7 +546,10 @@ export default function AdminPage() {
             <div className="space-y-1">
               <button
                 type="button"
-                onClick={() => { setCrmMenuOpen((p) => !p); setActiveTab('crm'); }}
+                onClick={() => {
+                  if (activeTab === 'crm') setCrmMenuOpen((p) => !p);
+                  else { setActiveTab('crm'); setCrmMenuOpen(true); }
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl ${
                   activeTab === 'crm' ? 'bg-brassGold-500/20 text-brassGold-300 border border-brassGold-500/30' : 'text-slate-300 hover:bg-slate-800'
                 }`}
@@ -855,7 +868,7 @@ export default function AdminPage() {
               <div>
                 <h2 className="text-lg font-extrabold text-white">Banners Hub (Image-Only Responsive Banners)</h2>
                 <p className="text-xs text-slate-400">
-                  Recommended Size: <strong className="text-brassGold-300">1440 × 540 px</strong> (centered subject for full mobile &amp; desktop visibility). Automatically compressed to lightweight WebP.
+                  Recommended Size: <strong className="text-brassGold-300">1280 × 480 px</strong> (16:6 landscape, centered subject for full mobile &amp; desktop visibility). Automatically compressed to lightweight WebP.
                 </p>
               </div>
               <button
@@ -985,7 +998,14 @@ export default function AdminPage() {
                       {inq.payment_proof_url && (
                         <button
                           type="button"
-                          onClick={() => setProofModal({ open: true, url: inq.payment_proof_url!, title: `${inq.name} — ${inq.payment_method || 'Payment Proof'}` })}
+                          onClick={async () => {
+                            try {
+                              const signed = await getAdminPaymentProofSignedUrl(inq.payment_proof_url!);
+                              setProofModal({ open: true, url: signed, title: `${inq.name} — ${inq.payment_method || 'Payment Proof'}` });
+                            } catch (err: any) {
+                              showToast(err.message || 'Could not load payment proof', 'error');
+                            }
+                          }}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -994,7 +1014,15 @@ export default function AdminPage() {
                       )}
                       <select
                         value={inq.status || 'New'}
-                        onChange={async (e) => { await adminUpdateInquiry(inq.id, { status: e.target.value }); showToast('Status updated'); await loadData(true); }}
+                        onChange={async (e) => {
+                          try {
+                            await adminUpdateInquiry(inq.id, { status: e.target.value });
+                            showToast('Status updated');
+                            await loadData(true);
+                          } catch (err: any) {
+                            showToast(err.message || 'Status update failed', 'error');
+                          }
+                        }}
                         className="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white"
                       >
                         <option value="New">New</option>
@@ -1022,10 +1050,15 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await adminSaveProperty({ ...inq.listing_data, is_active: true });
-                          await adminUpdateInquiry(inq.id, { status: 'Approved' });
-                          showToast('Published client listing to live website!');
-                          await loadData(true);
+                          try {
+                            const fallbackSlug = inq.listing_data?.slug || `${slugify(inq.listing_data?.title || 'property')}-${Date.now().toString().slice(-4)}`;
+                            await adminSaveProperty({ ...inq.listing_data, slug: fallbackSlug, is_active: true });
+                            await adminUpdateInquiry(inq.id, { status: 'Approved' });
+                            showToast('Published client listing to live website!');
+                            await loadData(true);
+                          } catch (err: any) {
+                            showToast(err.message || 'Publish failed', 'error');
+                          }
                         }}
                         className="px-3 py-1 rounded-lg bg-brassGold-500 text-slate-950 font-extrabold"
                       >
@@ -1119,10 +1152,14 @@ export default function AdminPage() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              await adminSaveSiteSettings({ ...settings, new_admin_pin: newAdminPassword.trim() });
-              setNewAdminPassword('');
-              showToast('Settings saved & synced across website');
-              await loadData(true);
+              try {
+                await adminSaveSiteSettings({ ...settings, new_admin_pin: newAdminPassword.trim() });
+                setNewAdminPassword('');
+                showToast('Settings saved & synced across website');
+                await loadData(true);
+              } catch (err: any) {
+                showToast(err.message || 'Failed saving settings', 'error');
+              }
             }}
             className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 max-w-4xl"
           >
@@ -1133,15 +1170,22 @@ export default function AdminPage() {
               <div><label className="block text-slate-400 font-bold mb-1">Sole Phone Number</label><input type="text" value={settings.phones} onChange={(e) => setSettings({ ...settings, phones: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">WhatsApp Number (92...)</label><input type="text" value={settings.whatsapp} onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Official Email</label><input type="email" value={settings.email} onChange={(e) => setSettings({ ...settings, email: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
-              <div className="sm:col-span-2"><label className="block text-slate-400 font-bold mb-1">Office Address (Exact GBP NAP)</label><input type="text" value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div className="sm:col-span-2"><label className="block text-slate-400 font-bold mb-1">Tagline / Consultancy Note</label><input type="text" value={settings.tagline || ''} onChange={(e) => setSettings({ ...settings, tagline: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">Office Address (Exact GBP NAP)</label><input type="text" value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">Office Hours</label><input type="text" value={settings.office_hours || ''} onChange={(e) => setSettings({ ...settings, office_hours: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Google Maps URL</label><input type="text" value={settings.google_maps_url} onChange={(e) => setSettings({ ...settings, google_maps_url: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Google Review URL</label><input type="text" value={settings.google_review_url} onChange={(e) => setSettings({ ...settings, google_review_url: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Facebook Page URL</label><input type="text" value={settings.facebook_url} onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Zameen Profile URL</label><input type="text" value={settings.zameen_url || ''} onChange={(e) => setSettings({ ...settings, zameen_url: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
-              <div><label className="block text-slate-400 font-bold mb-1">Bank Name &amp; IBAN</label><input type="text" value={settings.bank_account_number || ''} onChange={(e) => setSettings({ ...settings, bank_account_number: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">Bank Name</label><input type="text" value={settings.bank_name || ''} onChange={(e) => setSettings({ ...settings, bank_name: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">Bank Account Title</label><input type="text" value={settings.bank_account_title || ''} onChange={(e) => setSettings({ ...settings, bank_account_title: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div className="sm:col-span-2"><label className="block text-slate-400 font-bold mb-1">Bank Account Number / IBAN</label><input type="text" value={settings.bank_account_number || ''} onChange={(e) => setSettings({ ...settings, bank_account_number: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">JazzCash Title</label><input type="text" value={settings.jazzcash_title || ''} onChange={(e) => setSettings({ ...settings, jazzcash_title: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">JazzCash Number</label><input type="text" value={settings.jazzcash_number || ''} onChange={(e) => setSettings({ ...settings, jazzcash_number: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">EasyPaisa Title</label><input type="text" value={settings.easypaisa_title || ''} onChange={(e) => setSettings({ ...settings, easypaisa_title: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">EasyPaisa Number</label><input type="text" value={settings.easypaisa_number || ''} onChange={(e) => setSettings({ ...settings, easypaisa_number: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div><label className="block text-slate-400 font-bold mb-1">Google Analytics 4 ID (G-...)</label><input type="text" value={settings.ga_measurement_id || ''} onChange={(e) => setSettings({ ...settings, ga_measurement_id: e.target.value })} placeholder="G-XXXXXXXXXX" className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
+              <div><label className="block text-slate-400 font-bold mb-1">Google Search Console Code</label><input type="text" value={settings.gsc_verification_code || ''} onChange={(e) => setSettings({ ...settings, gsc_verification_code: e.target.value })} placeholder="Optional meta code" className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" /></div>
               <div className="sm:col-span-2">
                 <label className="block text-slate-400 font-bold mb-1">Update Admin Password (leave blank to keep current)</label>
                 <div className="relative">
@@ -1257,6 +1301,15 @@ export default function AdminPage() {
                 <input type="text" value={editingProperty.location || ''} onChange={(e) => setEditingProperty({ ...editingProperty, location: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
               </div>
 
+              <div>
+                <label className="block text-slate-400 font-bold mb-1">Plot Number (optional)</label>
+                <input type="text" placeholder="e.g. 142" value={editingProperty.plot_number || ''} onChange={(e) => setEditingProperty({ ...editingProperty, plot_number: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
+              </div>
+              <div>
+                <label className="block text-slate-400 font-bold mb-1">Google Maps Pin URL (optional)</label>
+                <input type="text" placeholder="https://maps.google.com/..." value={editingProperty.map_url || ''} onChange={(e) => setEditingProperty({ ...editingProperty, map_url: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block text-slate-400 font-bold mb-1">Description</label>
                 <textarea rows={3} value={editingProperty.description || ''} onChange={(e) => setEditingProperty({ ...editingProperty, description: e.target.value })} className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-white" />
@@ -1306,7 +1359,16 @@ export default function AdminPage() {
                         <button type="button" onClick={() => setEditingProperty({ ...editingProperty, thumbnail_url: img })} title="Set Cover" className="absolute bottom-0.5 left-0.5 px-1 py-0.5 bg-black/70 text-[9px] text-brassGold-300 rounded">
                           {editingProperty.thumbnail_url === img ? 'Cover' : 'Set'}
                         </button>
-                        <button type="button" onClick={() => setEditingProperty({ ...editingProperty, images: editingProperty.images?.filter((x) => x !== img) })} className="absolute top-0.5 right-0.5 p-0.5 bg-red-600 text-white rounded">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextImgs = (editingProperty.images || []).filter((_, idx) => idx !== i);
+                            const nextThumb =
+                              editingProperty.thumbnail_url === img ? nextImgs[0] || '' : editingProperty.thumbnail_url;
+                            setEditingProperty({ ...editingProperty, images: nextImgs, thumbnail_url: nextThumb });
+                          }}
+                          className="absolute top-0.5 right-0.5 p-0.5 bg-red-600 text-white rounded"
+                        >
                           <X className="w-3 h-3" />
                         </button>
                       </div>
@@ -1435,6 +1497,7 @@ export default function AdminPage() {
                   } catch (err: any) {
                     showToast(err.message || 'Category upload failed', 'error');
                   } finally {
+                    e.target.value = '';
                     setUploadingCatImg(false);
                   }
                 }}
@@ -1455,10 +1518,14 @@ export default function AdminPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!editingSub.name?.trim()) return;
-              await adminSaveSubcategory({ ...editingSub, slug: editingSub.slug || slugify(editingSub.name) });
-              setSubModalOpen(false);
-              showToast('Sub-category saved');
-              await loadData(true);
+              try {
+                await adminSaveSubcategory({ ...editingSub, slug: editingSub.slug || slugify(editingSub.name) });
+                setSubModalOpen(false);
+                showToast('Sub-category saved');
+                await loadData(true);
+              } catch (err: any) {
+                showToast(err.message || 'Sub-category save failed', 'error');
+              }
             }}
             className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-sm w-full space-y-4 text-xs"
           >
@@ -1515,6 +1582,7 @@ export default function AdminPage() {
                   } catch (err: any) {
                     showToast(err.message || 'Banner upload failed', 'error');
                   } finally {
+                    e.target.value = '';
                     setUploadingBannerImg(false);
                   }
                 }}
@@ -1537,10 +1605,17 @@ export default function AdminPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (!editingSociety.name?.trim()) return;
-              await adminSaveSociety(editingSociety);
-              setEditingSociety(null);
-              showToast('Society Master Plan saved');
-              await loadData(true);
+              try {
+                await adminSaveSociety({
+                  ...editingSociety,
+                  slug: editingSociety.slug || slugify(editingSociety.name),
+                });
+                setEditingSociety(null);
+                showToast('Society Master Plan saved');
+                await loadData(true);
+              } catch (err: any) {
+                showToast(err.message || 'Society save failed', 'error');
+              }
             }}
             className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-lg w-full space-y-3 text-xs"
           >
@@ -1557,9 +1632,16 @@ export default function AdminPage() {
                 <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                   const f = e.target.files?.[0]; if (!f) return;
                   setUploadingSocImg(true);
-                  const url = await uploadWebpImageToBucket(f, 'property-images');
-                  setEditingSociety((p) => ({ ...p, master_plan_image_url: url, image_url: url }));
-                  setUploadingSocImg(false);
+                  try {
+                    const url = await uploadWebpImageToBucket(f, 'property-images');
+                    setEditingSociety((p) => ({ ...p, master_plan_image_url: url, image_url: url }));
+                    showToast('Map image uploaded');
+                  } catch (err: any) {
+                    showToast(err.message || 'Map image upload failed', 'error');
+                  } finally {
+                    e.target.value = '';
+                    setUploadingSocImg(false);
+                  }
                 }} />
               </label>
               <label className="p-3 rounded-xl border border-dashed border-slate-700 text-center cursor-pointer">
@@ -1567,13 +1649,20 @@ export default function AdminPage() {
                 <input type="file" accept="application/pdf" className="hidden" onChange={async (e) => {
                   const f = e.target.files?.[0]; if (!f) return;
                   setUploadingPdf(true);
-                  const url = await uploadPdfToStorage(f);
-                  setEditingSociety((p) => ({ ...p, master_plan_pdf_url: url }));
-                  setUploadingPdf(false);
+                  try {
+                    const url = await uploadPdfToStorage(f);
+                    setEditingSociety((p) => ({ ...p, master_plan_pdf_url: url }));
+                    showToast('PDF uploaded');
+                  } catch (err: any) {
+                    showToast(err.message || 'PDF upload failed', 'error');
+                  } finally {
+                    e.target.value = '';
+                    setUploadingPdf(false);
+                  }
                 }} />
               </label>
             </div>
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-brassGold-500 text-slate-950 font-extrabold">Save Master Plan</button>
+            <button type="submit" disabled={uploadingSocImg || uploadingPdf} className="w-full py-2.5 rounded-xl bg-brassGold-500 text-slate-950 font-extrabold">Save Master Plan</button>
           </form>
         </div>
       )}
