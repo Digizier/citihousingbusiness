@@ -16,6 +16,7 @@ import {
   Upload,
   CreditCard,
   ChevronRight,
+  Play,
 } from 'lucide-react';
 import { getPropertyBySlug, getPropertyById, getSiteSettings, submitInquiry, DB_EVENTS } from '@/lib/db';
 import { uploadWebpImageToBucket } from '@/lib/image-compressor';
@@ -67,6 +68,21 @@ function getGuideForProperty(property: Property): { label: string; href: string 
   return { label: 'Samundri Road Plots Hub', href: '/samundri-road-plots/' };
 }
 
+function getYouTubeEmbedUrl(url?: string): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+  const match = trimmed.match(regExp);
+  if (match && match[2].length === 11) {
+    return `https://www.youtube-nocookie.com/embed/${match[2]}?rel=0`;
+  }
+  if (trimmed.includes('youtube.com/embed/')) {
+    return trimmed;
+  }
+  return null;
+}
+
 export default function PropertyDetailClient({
   slug,
   initialProperty = null,
@@ -80,6 +96,9 @@ export default function PropertyDetailClient({
   const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
   const [loading, setLoading] = useState(!initialProperty);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [mediaMode, setMediaMode] = useState<'video' | 'image'>(
+    getYouTubeEmbedUrl(initialProperty?.youtube_url) ? 'video' : 'image'
+  );
 
   // Inquiry & Token Booking Proof Form
   const [name, setName] = useState('');
@@ -111,12 +130,15 @@ export default function PropertyDetailClient({
       ]);
       if (prop) {
         setProperty((prev) => (JSON.stringify(prev) === JSON.stringify(prop) ? prev : prop));
+        if (getYouTubeEmbedUrl(prop.youtube_url)) {
+          setMediaMode('video');
+        }
+        trackEvent('view', { id: prop.id, title: prop.title, slug: prop.slug, type: prop.type });
+      } else {
+        setProperty(null);
       }
       if (sett) {
         setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(sett) ? prev : sett));
-      }
-      if (prop) {
-        trackEvent('view', { id: prop.id, title: prop.title, slug: prop.slug, type: prop.type });
       }
     } finally {
       setLoading(false);
@@ -312,31 +334,65 @@ export default function PropertyDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left 8 Columns: Gallery + Overview + Specs + Map */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Gallery */}
+          {/* Gallery & YouTube Video Tour */}
           <div className="bg-white border border-stoneCream-200 rounded-3xl overflow-hidden shadow-sm">
-            <ShimmerImage
-              src={allImages[activeImageIdx] || '/images/cat-plots.webp'}
-              alt={`${property.title} — ${property.location} Photo ${activeImageIdx + 1}`}
-              width={800}
-              height={500}
-              priority={true}
-              wrapperClassName="aspect-[16/10] w-full"
-            />
+            {(() => {
+              const ytEmbed = getYouTubeEmbedUrl(property.youtube_url);
+              if (ytEmbed && mediaMode === 'video') {
+                return (
+                  <div className="aspect-[16/10] w-full bg-black">
+                    <iframe
+                      src={ytEmbed}
+                      title={`${property.title} Video Tour`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                );
+              }
+              return (
+                <ShimmerImage
+                  src={allImages[activeImageIdx] || '/images/cat-plots.webp'}
+                  alt={`${property.title} — ${property.location} Photo ${activeImageIdx + 1}`}
+                  width={800}
+                  height={500}
+                  priority={true}
+                  wrapperClassName="aspect-[16/10] w-full"
+                />
+              );
+            })()}
             <div className="px-4 py-2 bg-stoneCream-50 border-t border-stoneCream-200 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
               <span>
                 Real Citi Housing Faisalabad sector visuals ({property.possession_status || property.society_phase}). Ask for an unedited WhatsApp video of this exact street on 0302 8658450.
               </span>
             </div>
-            {allImages.length > 1 && (
+            {(allImages.length > 1 || getYouTubeEmbedUrl(property.youtube_url)) && (
               <div className="p-3 flex gap-2 overflow-x-auto no-scrollbar bg-stoneCream-50 border-t border-stoneCream-200">
+                {getYouTubeEmbedUrl(property.youtube_url) && (
+                  <button
+                    type="button"
+                    onClick={() => setMediaMode('video')}
+                    aria-label="Play YouTube Video Tour"
+                    className={`w-24 h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 flex flex-col items-center justify-center bg-slate-900 text-white text-[10px] font-bold transition-all ${
+                      mediaMode === 'video' ? 'border-emeraldDeep-800 scale-105' : 'border-transparent opacity-80'
+                    }`}
+                  >
+                    <Play className="w-4 h-4 text-brassGold-400 fill-brassGold-400" />
+                    <span>Video Tour</span>
+                  </button>
+                )}
                 {allImages.map((img, idx) => (
                   <button
                     key={`${img}-${idx}`}
                     type="button"
-                    onClick={() => setActiveImageIdx(idx)}
+                    onClick={() => {
+                      setMediaMode('image');
+                      setActiveImageIdx(idx);
+                    }}
                     aria-label={`View photo ${idx + 1} of ${property.title}`}
                     className={`w-20 h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
-                      idx === activeImageIdx ? 'border-emeraldDeep-800 scale-105' : 'border-transparent opacity-70'
+                      mediaMode === 'image' && idx === activeImageIdx ? 'border-emeraldDeep-800 scale-105' : 'border-transparent opacity-70'
                     }`}
                   >
                     <img

@@ -2,25 +2,49 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, MapPin, MessageCircle } from 'lucide-react';
+import { Download, MapPin, MessageCircle, Eye, X, FileText } from 'lucide-react';
 import { getSocieties, DB_EVENTS } from '@/lib/db';
 import { Society } from '@/lib/types';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
-import { buildWhatsAppHref } from '@/lib/utils';
+import { buildWhatsAppHref, slugify } from '@/lib/utils';
 import ShimmerImage from './ShimmerImage';
 import PropertyMapBox from './PropertyMapBox';
 
 export default function SocietyMapsClient({ initialSocieties }: { initialSocieties: Society[] }) {
   const [societies, setSocieties] = useState<Society[]>(initialSocieties);
+  const [previewPdf, setPreviewPdf] = useState<{ open: boolean; url: string; title: string }>({
+    open: false,
+    url: '',
+    title: '',
+  });
 
   const load = async () => {
     const data = await getSocieties(true);
-    if (data.length > 0) setSocieties(data);
+    setSocieties(data);
+    return data;
   };
 
   useEffect(() => {
-    window.addEventListener(DB_EVENTS.SOCIETIES_UPDATED, load);
-    return () => window.removeEventListener(DB_EVENTS.SOCIETIES_UPDATED, load);
+    load().then((data) => {
+      if (typeof window !== 'undefined') {
+        const sp = new URLSearchParams(window.location.search);
+        const mapSlug = sp.get('map');
+        const view = sp.get('view');
+        if (mapSlug && view === '1') {
+          const found = data.find(
+            (s) => s.slug === mapSlug || slugify(s.name) === mapSlug
+          );
+          if (found?.master_plan_pdf_url) {
+            setPreviewPdf({ open: true, url: found.master_plan_pdf_url, title: found.name });
+          }
+        }
+      }
+    });
+    const onUpdated = () => {
+      load();
+    };
+    window.addEventListener(DB_EVENTS.SOCIETIES_UPDATED, onUpdated);
+    return () => window.removeEventListener(DB_EVENTS.SOCIETIES_UPDATED, onUpdated);
   }, []);
 
   return (
@@ -63,15 +87,25 @@ export default function SocietyMapsClient({ initialSocieties }: { initialSocieti
 
             <div className="p-5 pt-0 flex flex-wrap gap-2">
               {soc.master_plan_pdf_url ? (
-                <a
-                  href={soc.master_plan_pdf_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold"
-                >
-                  <Download className="w-4 h-4 text-brassGold-300" />
-                  <span>Download Sector Map PDF</span>
-                </a>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPdf({ open: true, url: soc.master_plan_pdf_url!, title: soc.name })}
+                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brassGold-500 hover:bg-brassGold-400 text-emeraldDeep-950 text-xs font-extrabold"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>Preview PDF Map</span>
+                  </button>
+                  <a
+                    href={soc.master_plan_pdf_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emeraldDeep-800 text-white text-xs font-bold"
+                  >
+                    <Download className="w-4 h-4 text-brassGold-300" />
+                    <span>Download Sector Map PDF</span>
+                  </a>
+                </>
               ) : (
                 <a
                   href={buildWhatsAppHref(`Assalam-o-Alaikum Property Bank, please share the block sector map scan for ${soc.name}.`)}
@@ -105,6 +139,26 @@ export default function SocietyMapsClient({ initialSocieties }: { initialSocieti
           </Link>
         </div>
       </div>
+      {previewPdf.open && (
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6">
+          <div className="bg-white rounded-3xl max-w-5xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="p-4 border-b border-stoneCream-200 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-sm text-emeraldDeep-950">
+                <FileText className="w-4 h-4 text-brassGold-600" />
+                <span>{previewPdf.title}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewPdf({ open: false, url: '', title: '' })}
+                className="p-2 rounded-xl bg-stoneCream-100 text-emeraldDeep-950"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <iframe title={previewPdf.title} src={previewPdf.url} className="flex-1 w-full border-0" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

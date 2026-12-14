@@ -471,6 +471,9 @@ export default function PropertyListContent({
     }
   };
 
+  const fetchLatestRef = useRef<(targetPage?: number, silent?: boolean) => Promise<void>>(async () => {});
+  fetchLatestRef.current = fetchList;
+
   useEffect(() => {
     if (!urlHydrated) return;
     const isInitialDefaultState =
@@ -487,22 +490,30 @@ export default function PropertyListContent({
       !budgetPreset &&
       !searchQuery &&
       flashOnly === defaultFlashOnly;
-    if (isInitialDefaultState) return;
+    if (isInitialDefaultState) {
+      fetchList(1, true);
+      return;
+    }
     hasInteractedRef.current = true;
     fetchList(page, false);
   }, [urlHydrated, page, purpose, type, phase, block, categoryId, subcategoryId, areaSize, budgetPreset, flashOnly, searchQuery]);
 
   useEffect(() => {
-    const sync = () => fetchList(page, true);
+    const sync = () => fetchLatestRef.current(page, true);
     const syncCats = () => {
       getCategories().then((cats) => setCategories(cats));
       getSubcategories().then((subs) => setSubcategories(subs));
     };
+    const syncSettings = () => {
+      getSiteSettings().then((sett) => setSettings(sett));
+    };
     window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
     window.addEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+    window.addEventListener(DB_EVENTS.SETTINGS_UPDATED, syncSettings);
     return () => {
       window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, sync);
       window.removeEventListener(DB_EVENTS.CATEGORIES_UPDATED, syncCats);
+      window.removeEventListener(DB_EVENTS.SETTINGS_UPDATED, syncSettings);
     };
   }, [page]);
 

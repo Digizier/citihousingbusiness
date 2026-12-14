@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
-import { getProperties } from '@/lib/db';
+import { getProperties, DB_EVENTS } from '@/lib/db';
 import { Property } from '@/lib/types';
 import { CITI_BLOCKS } from '@/lib/constants';
 import PropertyCard from './PropertyCard';
@@ -16,21 +16,31 @@ export default function PlotFinderClient({ initialItems }: { initialItems: Prope
   const [loading, setLoading] = useState(false);
   const firstMount = useRef(true);
 
-  useEffect(() => {
-    if (firstMount.current && selectedBlock === 'All Blocks' && !selectedSize && initialItems.length > 0) {
-      firstMount.current = false;
-      return;
-    }
-    firstMount.current = false;
-    setLoading(true);
-    getProperties({
-      block_name: selectedBlock === 'All Blocks' ? undefined : selectedBlock,
-      area_size: selectedSize ? Number(selectedSize) : undefined,
-      limit: 8,
-    }).then((res) => {
+  const loadMatching = async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await getProperties({
+        block_name: selectedBlock === 'All Blocks' ? undefined : selectedBlock,
+        area_size: selectedSize ? Number(selectedSize) : undefined,
+        limit: 8,
+      });
       setItems(res.data);
+    } finally {
       setLoading(false);
-    });
+    }
+  };
+
+  useEffect(() => {
+    const isDefaultMount =
+      firstMount.current && selectedBlock === 'All Blocks' && !selectedSize && initialItems.length > 0;
+    firstMount.current = false;
+    loadMatching(isDefaultMount);
+  }, [selectedBlock, selectedSize]);
+
+  useEffect(() => {
+    const onUpdated = () => loadMatching(true);
+    window.addEventListener(DB_EVENTS.PROPERTIES_UPDATED, onUpdated);
+    return () => window.removeEventListener(DB_EVENTS.PROPERTIES_UPDATED, onUpdated);
   }, [selectedBlock, selectedSize]);
 
   return (

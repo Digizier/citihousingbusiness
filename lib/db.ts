@@ -1,6 +1,6 @@
 import { dbClient, getAdminStorageClient } from './supabase';
 import { BUSINESS_IDENTITY } from './constants';
-import { expandHinglishQuery } from './utils';
+import { expandHinglishQuery, slugify } from './utils';
 import {
   Property,
   Category,
@@ -540,23 +540,27 @@ export function subscribeToLiveCatalogUpdates(onUpdate: () => void): () => void 
   const channel = dbClient
     .channel('pb-live-sync')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'properties' }, () => {
-      dispatchDbEvent(DB_EVENTS.PROPERTIES_UPDATED);
+      dispatchDbEvent(DB_EVENTS.PROPERTIES_UPDATED, true);
       onUpdate();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => {
-      dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED);
+      dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED, true);
       onUpdate();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'subcategories' }, () => {
-      dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED);
+      dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED, true);
       onUpdate();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'hero_banners' }, () => {
-      dispatchDbEvent(DB_EVENTS.BANNERS_UPDATED);
+      dispatchDbEvent(DB_EVENTS.BANNERS_UPDATED, true);
+      onUpdate();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'societies' }, () => {
+      dispatchDbEvent(DB_EVENTS.SOCIETIES_UPDATED, true);
       onUpdate();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, () => {
-      dispatchDbEvent(DB_EVENTS.SETTINGS_UPDATED);
+      dispatchDbEvent(DB_EVENTS.SETTINGS_UPDATED, true);
       onUpdate();
     })
     .subscribe();
@@ -629,9 +633,22 @@ export async function adminLoadDashboardBundle(): Promise<{
   };
 }
 
+async function ensureUniqueSlug(table: 'properties' | 'categories' | 'societies', rawSlug: string, currentId?: string): Promise<string> {
+  const base = slugify(rawSlug || '') || `${table.slice(0, 4)}-${Date.now().toString().slice(-6)}`;
+  try {
+    const { data } = await dbClient.from(table).select('id').eq('slug', base).maybeSingle();
+    if (data && data.id !== currentId) {
+      return `${base}-${Date.now().toString().slice(-4)}`;
+    }
+  } catch {}
+  return base;
+}
+
 export async function adminSaveProperty(property: Partial<Property>): Promise<Property> {
   const token = getAdminSessionToken();
-  const { data, error } = await dbClient.rpc('admin_upsert_property', { p_token: token, p_data: property });
+  const safeSlug = await ensureUniqueSlug('properties', property.slug || property.title || 'property', property.id);
+  const payload = { ...property, slug: safeSlug };
+  const { data, error } = await dbClient.rpc('admin_upsert_property', { p_token: token, p_data: payload });
   if (error) throw new Error(error.message);
   dispatchDbEvent(DB_EVENTS.PROPERTIES_UPDATED);
   return data as Property;
@@ -650,7 +667,8 @@ export async function adminDeleteProperty(id: string): Promise<void> {
 
 export async function adminSaveCategory(cat: Partial<Category>): Promise<Category> {
   const token = getAdminSessionToken();
-  const { data, error } = await dbClient.rpc('admin_upsert_category', { p_token: token, p_data: cat });
+  const safeSlug = await ensureUniqueSlug('categories', cat.slug || cat.name || 'category', cat.id);
+  const { data, error } = await dbClient.rpc('admin_upsert_category', { p_token: token, p_data: { ...cat, slug: safeSlug } });
   if (error) throw new Error(error.message);
   dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED);
   return data as Category;
@@ -666,7 +684,8 @@ export async function adminDeleteCategory(id: string): Promise<void> {
 
 export async function adminSaveSubcategory(sub: Partial<Subcategory>): Promise<Subcategory> {
   const token = getAdminSessionToken();
-  const { data, error } = await dbClient.rpc('admin_upsert_subcategory', { p_token: token, p_data: sub });
+  const safeSlug = slugify(sub.slug || sub.name || 'sub') || `sub-${Date.now().toString().slice(-5)}`;
+  const { data, error } = await dbClient.rpc('admin_upsert_subcategory', { p_token: token, p_data: { ...sub, slug: safeSlug } });
   if (error) throw new Error(error.message);
   dispatchDbEvent(DB_EVENTS.CATEGORIES_UPDATED);
   return data as Subcategory;
@@ -697,7 +716,8 @@ export async function adminDeleteBanner(id: string): Promise<void> {
 
 export async function adminSaveSociety(society: Partial<Society>): Promise<Society> {
   const token = getAdminSessionToken();
-  const { data, error } = await dbClient.rpc('admin_upsert_society', { p_token: token, p_data: society });
+  const safeSlug = await ensureUniqueSlug('societies', society.slug || society.name || 'society', society.id);
+  const { data, error } = await dbClient.rpc('admin_upsert_society', { p_token: token, p_data: { ...society, slug: safeSlug } });
   if (error) throw new Error(error.message);
   dispatchDbEvent(DB_EVENTS.SOCIETIES_UPDATED);
   return data as Society;
@@ -778,6 +798,15 @@ export async function adminDeleteCrmItem(id: string): Promise<void> {
   const { error } = await dbClient.rpc('admin_delete_crm', { p_token: token, p_id: id });
   if (error) throw new Error(error.message);
   dispatchDbEvent(DB_EVENTS.CRM_INVENTORY_UPDATED);
+}
+
+export async function adminBulkInsertCrmInventory(items: Partial<CrmInventoryItem>[]): Promise<number> {
+  let count = 0;
+  for (const item of items) {
+    await adminSaveCrmItem(item);
+    count += 1;
+  }
+  return count;
 }
 
 export async function adminDeleteAlert(id: string): Promise<void> {

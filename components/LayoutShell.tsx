@@ -9,7 +9,7 @@ import MobileBottomNav from './MobileBottomNav';
 import WhatsAppFloatingButton from './WhatsAppFloatingButton';
 import WhatsAppWelcomePopup from './WhatsAppWelcomePopup';
 import ScrollToTop from './ScrollToTop';
-import { getSiteSettings, DB_EVENTS, invalidateCatalogMemoryCache } from '@/lib/db';
+import { getSiteSettings, DB_EVENTS, invalidateCatalogMemoryCache, subscribeToLiveCatalogUpdates } from '@/lib/db';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
 import { SiteSettings } from '@/lib/types';
 
@@ -50,12 +50,15 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       } catch {}
     }
 
+    const unsubscribeRealtime = !isAdmin ? subscribeToLiveCatalogUpdates(() => {}) : () => {};
+
     return () => {
       mounted = false;
       window.removeEventListener(DB_EVENTS.SETTINGS_UPDATED, handleSettingsUpdate);
       channel?.close();
+      unsubscribeRealtime();
     };
-  }, []);
+  }, [isAdmin]);
 
   const rawGaId =
     settings?.ga_measurement_id?.trim() ||
