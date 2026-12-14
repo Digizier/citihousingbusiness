@@ -308,7 +308,7 @@ export default function PropertyDetailClient({
           <span>Back to {hubLink.label}</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <SharePropertyButton property={property} />
+          <SharePropertyButton property={property} settings={settings} variant="badge" />
           <button
             type="button"
             disabled={exportingFlyer}
@@ -588,6 +588,7 @@ export default function PropertyDetailClient({
                 <span>WhatsApp</span>
               </a>
             </div>
+            <SharePropertyButton property={property} settings={settings} variant="button" />
           </div>
 
           <div className="bg-white border border-stoneCream-200 rounded-3xl p-5 shadow-sm space-y-4">

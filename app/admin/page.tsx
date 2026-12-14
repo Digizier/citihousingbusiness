@@ -43,6 +43,7 @@ import {
   MousePointerClick,
 } from 'lucide-react';
 import SearchableSelect from '@/components/SearchableSelect';
+import SharePropertyButton from '@/components/SharePropertyButton';
 import {
   verifyAdminPassword,
   checkAdminSessionValid,
@@ -912,6 +913,7 @@ export default function AdminPage() {
                           </td>
                           <td className="p-4 text-right">
                             <div className="inline-flex items-center gap-1.5">
+                              <SharePropertyButton property={prop} settings={settings} variant="icon" />
                               <a
                                 href={`/property/${prop.slug || prop.id}/`}
                                 target="_blank"
@@ -974,6 +976,12 @@ export default function AdminPage() {
                       {prop.price > 0 ? `PKR ${formatPKRPrice(prop.price)}` : 'Call'} • {prop.area_size} {prop.area_unit}
                     </div>
                     <div className="flex flex-wrap gap-2 pt-1">
+                      <SharePropertyButton
+                        property={prop}
+                        settings={settings}
+                        variant="badge"
+                        className="px-2.5 py-1 !rounded-lg !bg-blue-950/60 hover:!bg-blue-900/70 !text-blue-200 border border-blue-800/70"
+                      />
                       <a href={`/property/${prop.slug || prop.id}/`} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-brassGold-300 inline-flex items-center gap-1">
                         <ExternalLink className="w-3 h-3" /> Live
                       </a>

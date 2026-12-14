@@ -111,6 +111,24 @@ export async function shareFlyerImage(
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        try {
+          await navigator.share({
+            title: property.title,
+            text: `${property.title}\nHigh-Res A4 Flyer downloaded.\nDemand: PKR ${formatPKRPrice(property.price)}\n${property.location}, ${property.city}\n${shareUrl}`,
+            url: shareUrl,
+          });
+          resolve({ method: 'native' });
+          return;
+        } catch (err: any) {
+          if (err.name === 'AbortError') {
+            resolve({ method: 'native' });
+            return;
+          }
+        }
+      }
+
       resolve({ method: 'download' });
     }, 'image/png');
   });
@@ -166,5 +184,19 @@ export async function shareMultiPageFlyerPdf(
   }
 
   pdf.save(fileName);
+
+  if (typeof navigator !== 'undefined' && navigator.share) {
+    try {
+      await navigator.share({
+        title: `${property.title} — Property Bank Brochure`,
+        text: `${property.title}\nOfficial PDF Brochure downloaded.\nDemand: PKR ${formatPKRPrice(property.price)}\n${property.location}, ${property.city}\n${shareUrl}`,
+        url: shareUrl,
+      });
+      return { method: 'native' };
+    } catch (err: any) {
+      if (err.name === 'AbortError') return { method: 'native' };
+    }
+  }
+
   return { method: 'download' };
 }
