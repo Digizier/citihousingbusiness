@@ -18,6 +18,9 @@ import {
   MessageCircle,
   Facebook,
   Sparkles,
+  Users,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { Property, SiteSettings } from '@/lib/types';
 import { BUSINESS_IDENTITY } from '@/lib/constants';
@@ -32,6 +35,14 @@ import {
 } from '@/lib/flyer-generator';
 import PropertyA4Flyer from './PropertyA4Flyer';
 import PropertyA4GalleryPage from './PropertyA4GalleryPage';
+
+interface SavedFbGroup {
+  id: string;
+  name: string;
+  url: string;
+}
+
+const FB_GROUPS_STORAGE_KEY = 'pb_saved_fb_groups_v1';
 
 interface SharePropertyButtonProps {
   property: Property;
@@ -55,12 +66,23 @@ export default function SharePropertyButton({
   const [isGenerating, setIsGenerating] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [previewPage, setPreviewPage] = useState(0);
+  const [savedGroups, setSavedGroups] = useState<SavedFbGroup[]>([]);
+  const [showAddGroup, setShowAddGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [newGroupUrl, setNewGroupUrl] = useState('');
 
   const page1Ref = useRef<HTMLDivElement>(null);
   const galleryRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const raw = window.localStorage.getItem(FB_GROUPS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSavedGroups(parsed);
+      }
+    } catch {}
   }, []);
 
   const canonicalBase = BUSINESS_IDENTITY.siteUrl.replace(/\/$/, '');
@@ -198,20 +220,85 @@ export default function SharePropertyButton({
   };
 
   const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: property.title,
+          title: `${property.title} | Property Bank Real Estate`,
           text: facebookCaption,
           url: liveOriginUrl,
         });
-        handleTrackShare('native-url');
+        handleTrackShare('native-groups-sheet');
+        setStatusMessage('Phone share sheet opened (select Facebook Groups, Page, or WhatsApp Groups).');
         return;
       } catch (err: any) {
         if (err?.name === 'AbortError') return;
       }
     }
     await handleCopyCaption();
+    setStatusMessage('Post caption copied! Click "Post to FB Page" or any Facebook Group below to paste & share.');
+  };
+
+  const persistSavedGroups = (next: SavedFbGroup[]) => {
+    setSavedGroups(next);
+    try {
+      window.localStorage.setItem(FB_GROUPS_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const handleOpenFbGroupsFeed = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(facebookCaption);
+        setCopiedCaption(true);
+        setTimeout(() => setCopiedCaption(false), 3000);
+      }
+    } catch {}
+    handleTrackShare('facebook-groups-feed');
+    setStatusMessage('Post caption copied! Open any of your joined Facebook Groups & paste (Ctrl+V).');
+    if (typeof window !== 'undefined') {
+      window.open('https://www.facebook.com/groups/feed/', '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleOpenSavedGroup = async (group: SavedFbGroup) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(facebookCaption);
+        setCopiedCaption(true);
+        setTimeout(() => setCopiedCaption(false), 3000);
+      }
+    } catch {}
+    handleTrackShare('facebook-saved-group');
+    setStatusMessage(`Caption copied! Paste inside "${group.name}" & publish.`);
+    if (typeof window !== 'undefined') {
+      window.open(group.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleAddFbGroup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const rawUrl = newGroupUrl.trim();
+    if (!rawUrl) return;
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    if (!/^https?:\/\/([a-z0-9-]+\.)?facebook\.com\//i.test(normalizedUrl) && !/^https?:\/\/fb\.com\//i.test(normalizedUrl)) {
+      setStatusMessage('Please enter a valid Facebook Group or Page URL (facebook.com/...).');
+      return;
+    }
+    const label = newGroupName.trim() || `FB Group ${savedGroups.length + 1}`;
+    const item: SavedFbGroup = {
+      id: `${Date.now()}`,
+      name: label,
+      url: normalizedUrl,
+    };
+    persistSavedGroups([...savedGroups, item]);
+    setNewGroupName('');
+    setNewGroupUrl('');
+    setShowAddGroup(false);
+    setStatusMessage(`Saved "${label}" — click it anytime to copy listing caption & open group!`);
+  };
+
+  const handleRemoveFbGroup = (id: string) => {
+    persistSavedGroups(savedGroups.filter((g) => g.id !== id));
   };
 
   const waitRender = () =>
@@ -355,48 +442,160 @@ export default function SharePropertyButton({
                     </div>
                   )}
 
-                  {/* Direct Facebook & Social Posting */}
+                  {/* Direct Facebook Groups, Page & Social Posting */}
                   <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
-                        <Facebook className="w-3.5 h-3.5 text-blue-600" />
-                        Facebook &amp; Page Posting
+                        <Users className="w-3.5 h-3.5 text-blue-600" />
+                        Facebook Groups, Page &amp; Apps
                       </span>
-                      <span className="text-[10px] font-bold text-blue-700">Direct Post Ready</span>
+                      <span className="text-[10px] font-bold text-blue-700">1-Tap Share Ready</span>
                     </div>
 
+                    {/* Native Phone Share Sheet (Triggers Facebook Groups, FB Pages & WhatsApp Groups on Mobile) */}
+                    <button
+                      type="button"
+                      onClick={handleNativeShare}
+                      className="w-full flex items-center justify-between p-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white shadow-sm transition cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                          <Share2 className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-xs">
+                            Share to Groups &amp; All Apps (Phone Sheet)
+                          </div>
+                          <div className="text-[10px] text-blue-100 truncate">
+                            Opens Facebook Groups, Pages, Feed &amp; WhatsApp Groups on mobile
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 shrink-0 opacity-90" />
+                    </button>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handlePostToFacebookPage}
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-brassGold-300 shrink-0" />
+                        <span className="truncate">{fbPageNotice ? 'Copied • Open Page' : 'Post to FB Page'}</span>
+                        <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleOpenFbGroupsFeed}
+                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                        <span className="truncate">Open Joined FB Groups</span>
+                        <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+                      </button>
+                    </div>
+
+                    {/* Saved Custom Facebook Groups / Page Links */}
+                    <div className="p-2.5 rounded-xl bg-white/90 border border-blue-200/80 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wide text-blue-950">
+                          My Saved FB Groups ({savedGroups.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddGroup((v) => !v)}
+                          className="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-700 hover:text-blue-900 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>{showAddGroup ? 'Cancel' : 'Add FB Group Link'}</span>
+                        </button>
+                      </div>
+
+                      {showAddGroup && (
+                        <form onSubmit={handleAddFbGroup} className="space-y-1.5 pt-1">
+                          <input
+                            type="text"
+                            value={newGroupName}
+                            onChange={(e) => setNewGroupName(e.target.value)}
+                            placeholder="Group Name (e.g. Faisalabad Property Dealers)"
+                            className="w-full rounded-lg border border-blue-200 px-2.5 py-1.5 text-[11px] text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                          <div className="flex gap-1.5">
+                            <input
+                              type="url"
+                              required
+                              value={newGroupUrl}
+                              onChange={(e) => setNewGroupUrl(e.target.value)}
+                              placeholder="https://www.facebook.com/groups/..."
+                              className="flex-1 rounded-lg border border-blue-200 px-2.5 py-1.5 text-[11px] text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                            <button
+                              type="submit"
+                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer shrink-0"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
+                      {savedGroups.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {savedGroups.map((grp) => (
+                            <div
+                              key={grp.id}
+                              className="inline-flex items-center rounded-lg bg-blue-50 border border-blue-200 overflow-hidden"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleOpenSavedGroup(grp)}
+                                className="px-2 py-1 text-[11px] font-bold text-blue-900 hover:bg-blue-100 inline-flex items-center gap-1 cursor-pointer"
+                                title={`Copy caption & open ${grp.url}`}
+                              >
+                                <Facebook className="w-3 h-3 text-blue-600" />
+                                <span className="max-w-[140px] truncate">{grp.name}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveFbGroup(grp.id)}
+                                aria-label={`Remove ${grp.name}`}
+                                className="px-1.5 py-1 text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        !showAddGroup && (
+                          <p className="text-[10px] text-slate-500 leading-snug">
+                            Save your Facebook Group links here once — clicking any saved group copies this listing caption &amp; opens the group to paste.
+                          </p>
+                        )
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5">
                       <a
                         href={facebookSharerHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => handleTrackShare('facebook-sharer')}
-                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
+                        className="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-900 font-bold text-[10px] transition cursor-pointer"
+                        title="Share link to your personal Facebook Feed"
                       >
-                        <Facebook className="w-4 h-4" />
-                        <span>Share on Facebook</span>
-                        <ExternalLink className="w-3 h-3 opacity-80" />
+                        <Facebook className="w-3 h-3 text-blue-600 shrink-0" />
+                        <span className="truncate">FB Feed (Web)</span>
                       </a>
 
                       <button
                         type="button"
-                        onClick={handlePostToFacebookPage}
-                        className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emeraldDeep-800 hover:bg-emeraldDeep-900 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-brassGold-300" />
-                        <span>{fbPageNotice ? 'Caption Copied • Open Page' : 'Post to FB Page'}</span>
-                        <ExternalLink className="w-3 h-3 opacity-80" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
                         onClick={handleCopyCaption}
-                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-950 font-bold text-[11px] transition cursor-pointer"
+                        className="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-950 font-bold text-[10px] transition cursor-pointer"
                       >
-                        {copiedCaption ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-blue-600" />}
-                        <span>{copiedCaption ? 'Caption Copied!' : 'Copy Post Caption'}</span>
+                        {copiedCaption ? <Check className="w-3 h-3 text-emerald-600 shrink-0" /> : <Copy className="w-3 h-3 text-blue-600 shrink-0" />}
+                        <span className="truncate">{copiedCaption ? 'Caption Copied!' : 'Copy Caption'}</span>
                       </button>
 
                       <a
@@ -404,10 +603,10 @@ export default function SharePropertyButton({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => handleTrackShare('whatsapp-share')}
-                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-bold text-[11px] transition cursor-pointer"
+                        className="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-bold text-[10px] transition cursor-pointer"
                       >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Send on WhatsApp</span>
+                        <MessageCircle className="w-3 h-3 shrink-0" />
+                        <span className="truncate">WhatsApp</span>
                       </a>
                     </div>
                   </div>
@@ -634,9 +833,31 @@ export default function SharePropertyButton({
         )
       : null;
 
-  const openModal = (e: React.MouseEvent) => {
+  const openModal = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    // Match citisproperty.com 1:1 on mobile cards: launch native OS share sheet immediately
+    // (exposes Android/iOS Facebook Groups, Pages, Feed & WhatsApp Groups directly).
+    const isMobileTouch =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    if (variant === 'card' && isMobileTouch) {
+      try {
+        await navigator.share({
+          title: `${property.title} | ${settings?.site_name || BUSINESS_IDENTITY.shortName}`,
+          text: facebookCaption,
+          url: liveOriginUrl,
+        });
+        handleTrackShare('card-mobile-native');
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
     setStatusMessage(null);
     setFbPageNotice(false);
     setIsOpen(true);
